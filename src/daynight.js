@@ -228,6 +228,7 @@ export function getDayTime() {
 export function setDayTime(timeSec) {
   if (!st) initDayNight();
   st.time = (timeSec % DAY_CYCLE + DAY_CYCLE) % DAY_CYCLE;
+  if (st.save) st.save.dayTime = st.time;            // поспал в доме (не на базе) — время меняется и снаружи, а не только до выхода из дома
 }
 
 // Переключение на конкретную или следующую фазу (для кнопки в интерфейсе)
@@ -265,7 +266,7 @@ const COL_WIN_NIGHT = new T.Color(0xffc244);
 export function updateDayNight(dt, hero, levelId, save) {
   if (!st) initDayNight(save);
   // фонари регистрируются при постройке локации раньше первого кадра — тогда время ещё не взято из сохранения
-  if (save && !st.synced) { st.synced = true; if (save.dayTime != null) st.time = save.dayTime; }
+  if (save && !st.synced) { st.synced = true; st.save = save; if (save.dayTime != null) st.time = save.dayTime; }
 
   // Цикл смены суток работает на базе, в парке и на даче
   if (levelId !== 'base') {
@@ -480,8 +481,9 @@ export function runSleepScreen(onMorning) {
   const icon = document.getElementById('sleepMoonIcon');
   const t1 = document.getElementById('sleepMainText');
   const t2 = document.getElementById('sleepSubText');
-  // легли днём (или на закате) — проснёмся ночью; легли ночью или на рассвете — утром
-  const toNight = !st || st.phase === 'day' || st.phase === 'sunset';
+  // легли днём (или на закате) — проснёмся ночью; легли ночью или на рассвете — утром.
+  // Смотрим на часы, а не на st.phase: в доме (не на базе) phase всегда 'day' ради освещения, а часы стоят там, где были
+  const toNight = !st || st.time < AT_NIGHT;
   if (icon) icon.textContent = toNight ? '😴' : '🌙';
   if (t1) t1.textContent = toNight ? 'Дневной сон...' : 'Спокойной ночи...';
   if (t2) t2.textContent = toNight ? 'Отдохни немножко 💤' : 'Сладких снов 💤';

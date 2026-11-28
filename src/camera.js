@@ -40,8 +40,9 @@ export function updateCam(c, dt, hero, { look, zoom, lastLook }) {
 
   // стены: камера придвигается к герою сразу, а отъезжает обратно плавно
   // идём от героя к камере мелкими шагами, пока не упрёмся в блок
-  let allowed = c.dist;
-  for (let d = 0.6; d < c.dist; d += 0.3) {
+  const want = hero.camMax ? Math.min(c.dist, hero.camMax) : c.dist;   // camMax — в комнатах (дворец замка) камера ближе, иначе упирается в стены
+  let allowed = want;
+  for (let d = 0.6; d < want; d += 0.3) {
     if (blocksCamera(target.x + dir.x * d, target.y + dir.y * d, target.z + dir.z * d)) { allowed = Math.max(d - 0.5, 1.2); break; }
   }
   c.cur = allowed < c.cur ? allowed : damp(c.cur, allowed, 3, dt);

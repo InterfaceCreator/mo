@@ -35,12 +35,15 @@ import { buildRareBox, updateRareBox } from './rarebox.js';
 import { initDuo, duoToggle, duoState, together, houseFor, homeSave, visiting, applySide, buildDuoBase, updateDuo, duoAt, duoWhere, duoResume, duoMe, initSpy, spyTarget, spyInfo, duoLink, duoPartner, onDuoExtra, duoSend, partnerPos, partnerRide, partnerFire, partnerModel } from './duo.js';
 import { updateCloak, toggleCloak, setMeshInvis, findSpookTarget, doSpook, initWisps } from './cloak.js';
 import { setupBaseSectors, updateSectors, isSectorActive } from './sectors.js';
-import { buildForestRoad, buildJungle, buildValley, updateForest, updateJungle, updateValley, dinoItems, dinoUse, dinoPostNear, dinoPostSend } from './dinoland.js';
+import { DINO, buildForestRoad, buildJungle, buildValley, updateForest, updateJungle, updateValley, dinoItems, dinoUse, dinoPostNear, dinoPostSend } from './dinoland.js';
 import { updateQuests as updateDinoQuests, passDone } from './dinoquest.js';
 import { updatePlay as updateDinoPlay } from './dinoplay.js';
 import { updateDinoPit, inDinoPit } from './dinopit.js';
 import { buildMeadow, buildCove, buildSea, coveItems, coveUse, updateCove, coveIdle } from './cove.js';
-import { setWho as setCoveWho } from './covecore.js';
+import { setWho as setCoveWho, COVE } from './covecore.js';
+import { buildCastle, updateCastle, castleItems, castleUse, castleIdle } from './castle.js';
+import { crowns as castleCrowns, addCrowns, YARD as CASTLE_YARD, W as CASTLE_WALL } from './castlecore.js';
+import { gearItems, gearUse, updateGear, gearSpeed, gearJump } from './royalgear.js';
 import { panel } from './furniture.js';
 import { net, qrHost, qrAccept, duoOff } from './net.js';
 import { makeQR, scanQR } from './qr.js';
@@ -54,7 +57,7 @@ import { RARITY, SPECIES, rollPet, buildPen, updatePen, petIncome, petName, rebu
 import { buildBase, onShopPad, onTreadmill, updateTreadmill } from './base.js';
 import { updateCraft, onBenchPad, TOOLS, RES, RECIPES, SCROLL_WHERE, known, made, canCraft, craft } from './craft.js';
 import { save, persist, profile, stored, readOther, writeOther } from './save.js';
-import { takeNote, resetNotes, takeKidNote, kidNoteReady } from './notes.js';
+import { takeNote, resetNotes, takeKidNote, kidNoteReady, noteKey } from './notes.js';
 import { setZoneHint } from './ui.js';
 import { hintFor } from './hints.js';
 import { setCoins, setSun, setSpeed, setItems, toast, petNote, notify, bindNotes, bindBook, openShop, shopOpen, setRes, openCraft, bindInventory, craftOpen, fade, setStars, setEffects, setQuest, openBuilding, openFusion, showNote, onBellHold, setKidHud } from './ui.js';
@@ -91,7 +94,7 @@ export function initGame(h, camera) {
   // маме: держать 🔔 3 секунды — записки Василия с нуля (для проверки)
   if (profile === 'mama') onBellHold(() => {
     if (!confirm('Сбросить записки Василия и начать с первой?')) return;
-    resetNotes(save); save.notes = save.notes.filter(n => !n.keep); bindNotes(save.notes, persist); persist(); toast('🐱 Записки сброшены — заходи в лес');
+    resetNotes(save); save.notes = save.notes.filter(n => !n.keep); bindNotes(save.notes, persist); persist(); toast('🐱 Записки сброшены — заходи в лес, бухту, замок или к динозаврам');
   });
   applyBonuses();
   offlineIncome();
@@ -137,6 +140,7 @@ const EGG_KINDS = RARITY.flatMap((R, r) => [null, ...Object.keys(B.VARIANTS)].ma
 // перейти в локацию: всё старое убираем, строим новое, героя ставим на точку появления.
 // Яйцо в руках остаётся в руках (оно — часть героя)
 function enter(id, spawn, owner = null) {
+  placeInit = false;                               // точка появления — не «вход» в бухту/замок/долину
   clearLevel(); level.id = id;
   level.owner = id === 'home' || id === 'loft' ? owner || duoMe() : null;     // чей дом (вдвоём можно зайти в гости)
   const L = LOCS[id];
@@ -169,6 +173,7 @@ function enter(id, spawn, owner = null) {
       meadow: buildMeadow,
       cove: buildCove,
       sea: buildSea,
+      castle: buildCastle,
     }, spawn);                                     // что рядом с точкой появления — строится сразу, остальное — по мере приближения
   }
   if (id === 'winter') buildWinterFun(save);       // головоломки, сосульки, рыбалка, сова, пингвинята, снежная битва, звёзды
@@ -179,7 +184,7 @@ function enter(id, spawn, owner = null) {
   hero.pos.set(spawn.x, groundY(spawn.x, spawn.z), spawn.z); hero.vel.set(0, 0, 0);
   hero.face = spawn.face; hero.model.root.rotation.y = spawn.face; hero.safe = hero.pos.clone();
   hero.swing = hero.climb = hero.dig = hero.digTool = null; hero.camFloor = undefined; hero.camPitchMin = id === 'bunker' ? 0.75 : 0; hero.stun = 0;
-  hero.sled = false; hero.ice = false; hero.swim = false; hero.relax = false; hero.sea = undefined; hero.dive = false; hero.camAt = null;                // санки и каток — только в Зимней долине
+  hero.sled = false; hero.ice = false; hero.swim = false; hero.relax = false; hero.sea = undefined; hero.dive = false; hero.camAt = null; hero.camMax = undefined;                // санки и каток — только в Зимней долине
   cam.yaw = spawn.face + Math.PI; cam.init = false;
   portalCool = 1;
 }
@@ -194,14 +199,32 @@ function goThrough(pt) {
     if (pt.to === 'school' && profile === 'motya' && save.school?.mamaNote) setTimeout(() => toast(`💌 На доске записка от мамы<small>${save.school.mamaNote}</small>`), 700);
     if (pt.to === 'home' && visiting() && pt.owner) toast(`🏠 В гостях у ${profile === 'mama' ? 'Моти' : 'мамы'}!<small>смотреть можно, а мебель переставляет хозяин</small>`);
     // маме на входе в лес — записка от Василия
-    if (pt.to === 'forest' && profile === 'mama') {
-      // если игра открыта ещё в одной вкладке и та ушла по запискам дальше — продолжаем с её места, а не повторяем
-      const disk = stored()?.vasya, mine = save.vasya;
-      if (disk && (!mine || disk.round > mine.round || (disk.round === mine.round && disk.i > mine.i))) save.vasya = disk;
-      const note = takeNote(save);
-      if (note) { notify({ icon: '🐱', title: 'Записка от Василия', text: note.t, love: note.love, keep: true, read: true }); showNote(note, SFX); }
-    }
+    if (pt.to === 'forest' && profile === 'mama') vasyaNote('forest');
   });
+}
+// записка от Василия маме: forest — вход в лес, places — вход в бухту / замок / Долину динозавров
+function vasyaNote(pack) {
+  // если игра открыта ещё в одной вкладке и та ушла по запискам дальше — продолжаем с её места, а не повторяем
+  const k = noteKey(pack), disk = stored()?.[k], mine = save[k];
+  if (disk && (!mine || disk.round > mine.round || (disk.round === mine.round && disk.i > mine.i))) save[k] = disk;
+  const note = takeNote(save, pack);
+  if (note) { notify({ icon: '🐱', title: 'Записка от Василия', text: note.t, love: note.love, keep: true, read: true }); showNote(note, SFX); persist(); }
+}
+// маме: вошла в бухту / замок / Долину динозавров — записка. Вход — по линии ворот, выход — с запасом,
+// чтобы на границе туда-сюда записки не сыпались. Где оказалась при загрузке/входе на базу — не считается.
+let placeAt = null, placeInit = false;
+function placeZone(p) {
+  const back = placeAt ? 8 : 0;                                                      // уже внутри — «выйти» дальше, чем «войти»
+  if (p.x < COVE.gate.x - 4 + back && p.z > COVE.z0 && p.z < COVE.z1) return 'cove';
+  if (p.x > DINO.gate.x + 4 - back && p.z > DINO.z0 && p.z < DINO.z1) return 'dino';
+  const R = placeAt ? { x0: CASTLE_WALL.x0 - 6, x1: CASTLE_WALL.x1 + 6, z0: CASTLE_WALL.z0 - 6, z1: CASTLE_WALL.z1 + 6 } : CASTLE_YARD;
+  if (p.x > R.x0 && p.x < R.x1 && p.z > R.z0 && p.z < R.z1) return 'castle';
+  return null;
+}
+function checkPlaceNote(p) {
+  const z = placeZone(p);
+  if (placeInit && z && z !== placeAt && !moving) setTimeout(() => vasyaNote('places'), 600);   // после приветствия зоны
+  placeAt = z; placeInit = true;
 }
 
 function dropCarry() {
@@ -281,7 +304,7 @@ function talkBeaver(qs) {
 function saveInc() { save.inc = incubators.map(i => i.full ? { r: i.r, end: i.end, loc: i.loc, v: i.v } : null); persist(); }
 
 // предметы с кнопками над прыжком: банан и ловушка падают позади героя, батут встаёт перед ним
-const ITEMS = [{ id: 'cloak', icon: '👻' }, { id: 'banana', icon: '🍌' }, { id: 'trap', icon: '🪤' }, { id: 'pad', icon: '🟥' }, { id: 'potion', icon: '🧪' }, { id: 'compass', icon: '🧭' }];
+const ITEMS = [{ id: 'cloak', icon: '👻' }, { id: 'banana', icon: '🍌' }, { id: 'trap', icon: '🪤' }, { id: 'pad', icon: '🟥' }, { id: 'potion', icon: '🧪' }, { id: 'compass', icon: '🧭' }, { id: 'fwork', icon: '🎆' }];
 // рядом второй игрок на своём драконе — можно сесть к нему сзади
 const canHop = () => { if (riding() || carry) return false; const pr = partnerRide(); return !!pr && Math.hypot(pr.pos.x - hero.pos.x, pr.pos.z - hero.pos.z) < 4.5 && Math.abs(pr.pos.y - hero.pos.y) < 3; };
 const DRAGON_OK = ['base', 'forest', 'autumn', 'winter', 'desert', 'ice'];          // где можно летать на драконе
@@ -311,6 +334,7 @@ function useItem(id) {
   if (id === 'pad' && level.id === 'track') { SFX.nope(); toast('🟥 На Дорожке батут не работает<small>каждого зверя — только честно!</small>'); return; }
   if (id === 'banana') save.bananas--; else save.items[id]--;
   persist();
+  if (id === 'fwork') { fireworks(hero.pos.clone().setY(hero.pos.y + 6), 12); SFX.boom?.(); kidMoment(); return; }   // 🎆 салют-хлопушка с ярмарки замка
   // зелье и компас включаются, когда нажал; повторное нажатие добавляет время
   if (id === 'potion') { hero.boostT = (hero.boostT || 0) + B.POTION_TIME; SFX.levelUp(); puff('🧪', hero.pos.clone().setY(hero.pos.y + 3.4), { size: 1.4 }); return; }
   if (id === 'compass') { hero.compassT = (hero.compassT || 0) + B.COMPASS_TIME; SFX.tap(); puff('🧭', hero.pos.clone().setY(hero.pos.y + 3.4), { size: 1.4 }); return; }
@@ -507,10 +531,48 @@ function coveDone() {                                       // корабль п
   notify({ icon: '⛵', title: 'Корабль починен!', text: `Капитан Ёрш: «${profile === 'mama' ? 'Ты настоящая капитанша' : 'Ты настоящий капитан'}! Корабль твой. Держи попугая Кешу 🦜 — он сидит на плече, подсказывает 🔥 тепло / ❄️ холодно, а по кнопке 🦜 летает, и сверху видно, где закопан клад ❌. Плыви к маяку 🗼 и на Кокосовый остров 🥥, ныряй 🤿 у затонувшего корабля!»`, keep: true });
 }
 const MOTYA = () => profile === 'mama' ? 'а' : '';
+// 🏰 посвящение в рыцари: доспехи, радужное легендарное яйцо, короны замка 👑 (единорог — сам, castleplay.js)
+function castleKnight() {
+  const W = ward(save), sir = profile === 'mama' ? 'Леди Мама' : 'Сэр Мотя';
+  W.own.r_knight = true; W.wear.suit = 'r_knight'; W.wear.shirt = null; dressHero(hero.model, W.wear);
+  const gold = 100; addCrowns(save, gold);
+  const inc = freeIncubator(); let egg = 'радужное легендарное яйцо — уже в инкубаторе 🥚';
+  if (inc) { placeEgg(inc, 4, Date.now() + hatchTime(4, 'rainbow'), null, 'forest', 'rainbow'); saveInc(); } else { addCrowns(save, 100); egg = 'инкубаторы заняты — вместо яйца ещё +100 👑'; }
+  persist(); SFX.fanfare(); kidMoment(); fireworks(hero.pos.clone().setY(hero.pos.y + 5), 14); confetti(hero.pos, 90);
+  toast(`⚔️ Отныне ты — ${sir}, ${profile === 'mama' ? 'рыцарша' : 'рыцарь'} Королевского замка!<small>доспехи уже на тебе · +${gold} 👑 · ${egg}</small>`);
+  notify({ icon: '⚔️', title: 'Посвящение в рыцари!', text: `Король Добрыня коснулся мечом плеча: «Нарекаю тебя — ${sir}!» Награда: рыцарские доспехи 🛡️ (в шкафу с одеждой), ${egg}, ${gold} королевских корон 👑 и Королевский единорог 🦄. Король ждёт каждый день: прятки с Кузей, сундук, зелье, полёт на Огоньке и турнир.`, keep: true });
+}
+// 🏰 сел на трон: в первый раз — корона в подарок (сразу на голову), потом — просто праздник
+function castleCrown(first) {
+  const W = ward(save), king = profile === 'mama' ? 'королева' : 'король';
+  if (first && !W.own.crown) {
+    W.own.crown = true; W.wear.hat = 'crown'; dressHero(hero.model, W.wear); persist(); kidMoment();
+    toast(`👑 Ты — ${king}! Корона твоя!<small>она теперь в шкафу с одеждой · встать с трона — джойстик или прыжок</small>`);
+    notify({ icon: '👑', title: 'Королевский замок', text: `Ты сел${MOTYA()} на трон — и ${profile === 'mama' ? 'стала королевой' : 'стал королём'}! Корона уже на голове и лежит в шкафу с одеждой. В замке ещё: 💰 сокровищница (сундук раз в 10 минут), 🏯 Главная башня с горкой прямо в ров, 🎯 катапульты, 🌉 подъёмный мост, а за замком спит 🐉 Золотой дракон с редким яйцом.`, keep: true });
+  } else toast(`👑 Да здравствует ${king}!<small>встать — джойстик или прыжок</small>`);
+}
 function gardenUse(id) {
   if (id === 'g_up') { if (climbOut(hero)) SFX.climb(); return; }          // бункер: вылезти из ямы
   if (id === 'g_dig') return;                                              // лопата — по удержанию (bunker.js)
   if (id.startsWith('g_cove_')) return coveUse(id.slice(7), hero, save, { toast, SFX, persist, carrying: !!carry, kid: kidMoment, egg: e => { const inc = freeIncubator(); if (inc) { placeEgg(inc, e.r, Date.now() + hatchTime(e.r, e.v || null), null, 'forest', e.v || null); saveInc(); } else save.coins += 200; }, done: coveDone });   // ⚓ бухта
+  if (id.startsWith('g_gear_')) return gearUse(id.slice(7), hero, save, { toast, SFX, carrying: !!carry, riding: riding() });   // 🐴 ездовой зверь
+  if (id.startsWith('g_castle_')) return castleUse(id.slice(9), hero, save, {   // 🏰 замок
+    toast, SFX, persist, carrying: !!carry, coins: n => { save.coins += n; }, crowns: n => addCrowns(save, n), crown: castleCrown, knight: castleKnight,
+    mama: profile === 'mama', name: profile === 'mama' ? 'Мама' : 'Мотя',
+    sleepDone: toNight => {                                   // поспал на королевской кровати — как дома: +50 не чаще раза в 20 минут
+      const paid = !save.sleepAt || Date.now() - save.sleepAt >= 20 * 60000;
+      if (paid) { save.sleepAt = Date.now(); save.coins += 50; SFX.coins?.(); }
+      persist(); SFX.fanfare?.();
+      toast(toNight ? `🌙 Королевский сон окончен — наступила ночь!${paid ? ' +50 🪙' : ''}` : `☀️ С добрым утром в замке!${paid ? ' +50 🪙' : ''}`);
+    },
+    gear: (id, n) => { if (id === 'banana') save.bananas = (save.bananas || 0) + n; else (save.items || (save.items = {}))[id] = (save.items[id] || 0) + n; },
+    dish: id => { kitchen(save).dishes.push({ id, s: 3 }); },
+    food: (k, n) => { const K = kitchen(save); K.have[k] = (K.have[k] || 0) + n; },
+    atelier: () => { closeOverlay(document.getElementById('talk')); openWardrobe({ save, profile, hero: hero.model, shop: true, sfx: SFX, persist, only: c => !!c.castle, title: `👑 Королевское ателье · у тебя ${castleCrowns(save)} 👑`, wallet: { icon: '👑', have: () => castleCrowns(save), pay: n => addCrowns(save, -n) } }); },
+    egg: (r, v) => { const inc = freeIncubator(); if (!inc) { SFX.nope(); toast('🥚 Все инкубаторы заняты<small>подожди, пока кто-нибудь вылупится</small>'); return false; } placeEgg(inc, r, Date.now() + hatchTime(r, v), null, 'forest', v); saveInc(); seeEgg(r, v); toast(`🥚 ${RARITY[r].name} яйцо — уже в инкубаторе!`); },
+    fireworks: () => { for (let i = 0; i < 3; i++) setTimeout(() => fireworks(new T.Vector3(0, 30, -94), 12), i * 600); kidMoment(); },
+    talk: (title, line, opts) => pickMenu(title, line, opts.map(([l, f]) => [l, () => { closeOverlay(document.getElementById('talk')); f && f(); }])),
+  });
   if (id.startsWith('g_dino_')) return dinoUse(id.slice(7), hero, { toast, SFX, carrying: !!carry, save });   // 🦕 покататься, 🪽 полетать
   if (id === 'g_steam' || id === 'g_bubbles') { const r = spaUse(id.slice(2), hero); if (r.sfx) SFX[r.sfx]?.(); if (r.say) { toast(r.say); spaSaid(r.key); } return; }
   if (id.startsWith('g_dacha_')) {
@@ -781,8 +843,10 @@ export function updateGame(dt) {
   hero.jumpT = Math.max(0, (hero.jumpT || 0) - dt); hero.jumpMul = hero.jumpT > 0 ? 1.3 : 1;   // грибной суп и мороженое — прыжок выше
   hero.boostT = Math.max(0, (hero.boostT || 0) - dt); hero.compassT = Math.max(0, (hero.compassT || 0) - dt); hero.dashT = Math.max(0, (hero.dashT || 0) - dt);
   updateCloak(dt, hero, save);
-  hero.speedMul = speedMul(save.speed) * (carry ? B.CARRY[carry.r] * (carry.v === 'giant' ? 0.9 : 1) : 1) * (hero.boostT > 0 ? B.POTION_MUL : 1) * (hero.dashT > 0 ? 1.8 : 1);   // редкое и огромное яйцо тяжелее; стрелки разгоняют
-  hero.jumpMul = (save.tools.boots ? 1.15 : 1) * (hero.jumpT > 0 ? 1.3 : 1);      // сапоги и еда (суп, пирожок) — прыжок выше
+  hero.speedMul = speedMul(save.speed) * (carry ? B.CARRY[carry.r] * (carry.v === 'giant' ? 0.9 : 1) : 1) * (hero.boostT > 0 ? B.POTION_MUL : 1) * (hero.dashT > 0 ? 1.8 : 1) * gearSpeed(hero);   // редкое и огромное яйцо тяжелее; стрелки разгоняют
+  hero.potionT = Math.max(0, (hero.potionT || 0) - dt);                                   // 🧪 зелье волшебника из замка — суперпрыжок
+  hero.jumpMul = (save.tools.boots ? 1.15 : 1) * (hero.jumpT > 0 ? 1.3 : 1) * (hero.potionT > 0 ? 2.2 : 1) * gearJump(hero);
+  updateGear(dt, hero, save, level.id, { carrying: !!carry, riding: riding(), say: toast });   // 🐴 ездовой зверь, 🧚 спутник, ✨ след      // сапоги и еда (суп, пирожок) — прыжок выше
   // компот — пузыри вокруг, булочка — подрос
   hero.bubT = Math.max(0, (hero.bubT || 0) - dt); hero.bigT = Math.max(0, (hero.bigT || 0) - dt);
   if (hero.bubT > 0 && Math.random() < dt * 3) puff('🫧', hero.pos.clone().add(new T.Vector3((Math.random() - 0.5) * 2, 1 + Math.random() * 2, (Math.random() - 0.5) * 2)), { size: 0.8, rise: 1.2, life: 1.4 });
@@ -963,7 +1027,8 @@ export function updateGame(dt) {
   }
   if (atBase) updateSectors(dt, hero.pos);
   if (atBase && isSectorActive('base_north')) updateHouse(dt);
-  if (atBase && profile === 'mama') updatePlane(dt);   // пасхалка для мамы: самолётик с растяжкой «Бубнилка ❤️»
+  if (atBase && profile === 'mama') updatePlane(dt);
+  if (atBase && profile === 'mama') checkPlaceNote(hero.pos);   // записки Василия у бухты, замка, Долины динозавров   // пасхалка для мамы: самолётик с растяжкой «Бубнилка ❤️»
   if (level.id === 'home' || level.id === 'loft') {   // мебель: встал на кнопку места — выбираешь, что поставить; на лежанке — питомцы
     const he = updateHome(dt, hero, profile, !visiting());
     if (he.secret && !moving) { SFX.portal(); moving = true; fade(true, () => { enter('secret', LOCS.secret.spawn); fade(false); moving = false; toast(profile === 'mama' ? '🏮 Тайная комната…' : '🚀 Тайная комната! Секретная база!'); }); }
@@ -1047,6 +1112,23 @@ export function updateGame(dt) {
         if (ce.welcome) { SFX.fanfare(); kidMoment(); toast('⚓ Пиратская бухта!<small>капитан Ёрш у причала ждёт помощи · море, острова, пушка и клады</small>'); notify({ icon: '⚓', title: 'Пиратская бухта', text: `${profile === 'mama' ? 'Ты нашла' : 'Ты нашёл'} Пиратскую бухту! Капитан Ёрш у причала просит починить корабль: доски выносит на берег, верёвки — в лужицах на отмели, бревно — в пещере (она открывается в отлив), ткань — в бочках (стреляй из пушки 💣). Каждое утро море приносит бутылки 🍾 — в одной карта сокровищ. А когда корабль будет готов — плыви к островам, ныряй 🤿 к затонувшему кораблю!`, keep: true }); }
       } else coveIdle(hero);
     }
+    if (isSectorActive('base_castle')) {                        // 🏰 Королевский замок
+      const ke = updateCastle(dt, hero, save);
+      for (const k of new Set(ke.sfx)) SFX[k]?.();
+      if (ke.save) persist();
+      if (ke.coins) save.coins += ke.coins;
+      if (ke.pet) {                                              // 🐾 королевский питомец за подвиг в замке
+        const data = { s: ke.pet.s, big: false, gold: false, rainbow: false }, nm = SPECIES[ke.pet.s].name;
+        save.found[data.s] = true; save.pets.push(data); rebuildPen(save.pets, save.penCap, { data, from: hero.pos.clone() }); persist();
+        SFX.fanfare(); kidMoment(); fireworks(hero.pos.clone().setY(hero.pos.y + 5), 14); confetti(hero.pos, 80);
+        toast(`🐾 Новый королевский питомец: ${nm}!<small>за то, что смог${MOTYA()} ${ke.pet.why} · уже гуляет в загоне · небесный доход 👑</small>`);
+        notify({ icon: '🐾', title: nm, text: `Король Добрыня дарит тебе особого питомца — ${nm}! Таких нет ни в одном яйце, только за подвиги в замке. Всего в Королевском зверинце 8 зверей — король расскажет, за что дают остальных.`, keep: true });
+      }
+      if (ke.big) kidMoment();
+      if (ke.say) toast(ke.say);
+      for (const m of ke.says || []) toast(m);
+      if (ke.welcome) { SFX.fanfare(); kidMoment(); toast('🏰 Королевский замок!<small>король Добрыня ждёт в тронном зале дворца — у него есть задания для будущего рыцаря ⚔️</small>'); }
+    } else castleIdle(hero);
     const vg = updateVillage(dt, hero);
     if (vg.splash) SFX.splash?.();
     if (vg.riderOff) {                                         // слез с дракона — пассажир спрыгнул: спасибо и ❤️ (раз в день)
@@ -1182,7 +1264,7 @@ export function updateGame(dt) {
 
   fedCheck();
   setEffects([['🧪', hero.boostT], ['🦘', hero.jumpT], ['🫧', hero.bubT], ['🍩', hero.bigT], ['🐾', fedLeft()], ['🧭', hero.compassT], ['⏱', xe.raceT], ['👻', hero.invisT || 0]]);
-  setCoins(save.coins); setSpeed(save.speed); setItems([...(hero.invisT > 0 && findSpookTarget(hero, level.id) ? [{ id: 'spook', icon: '😱' }] : []), ...((level.id === 'school' && !hero.eat && nearNpc(hero.pos)) || (level.id === 'base' && !hero.climb && !riding() && nearVillager(hero.pos)) ? [{ id: 'talk', icon: '💬' }] : []), ...gardenItems(), ...(level.id === 'home' ? homeItems(hero) : []), ...(level.id === 'base' && !riding() ? bunkerItems(hero) : []), ...(level.id === 'base' && !riding() ? dinoItems(hero) : []), ...(level.id === 'base' && !riding() ? coveItems(hero, save) : []), ...(level.id === 'bunker' ? bunkerLocItems(hero) : []), ...(hero.passenger || canHop() ? [{ id: 'hop', icon: hero.passenger ? '🛬' : '🫶' }] : []), ...(!hero.passenger && save.dragon?.got && DRAGON_OK.includes(level.id) ? [{ id: 'dragon', icon: riding() ? '🛬' : '🐉' }] : []), ...(riding() ? [{ id: 'fire', icon: '🔥' }] : []), ...(kitchen(save).dishes.length && friendNear(hero) ? [{ id: 'treat', icon: '🍽️' }] : []), ...(level.id === 'winter' && atHole(hero) ? [{ id: 'fish', icon: '🎣' }] : []), ...(level.id === 'winter' && !inPond() ? [{ id: 'snowball', icon: '❄️' }] : []), ...ITEMS.map(i => i.id === 'cloak' ? { ...i, icon: hero.invisT > 0 ? '✨' : (hero.invisCool > 0 ? '⏳' : '👻') } : i)].map(i => ({ ...i, n: itemCount(i.id) })), useItem);
+  setCoins(save.coins); setSpeed(save.speed); setItems([...gearItems(hero, save, level.id), ...(hero.invisT > 0 && findSpookTarget(hero, level.id) ? [{ id: 'spook', icon: '😱' }] : []), ...((level.id === 'school' && !hero.eat && nearNpc(hero.pos)) || (level.id === 'base' && !hero.climb && !riding() && nearVillager(hero.pos)) ? [{ id: 'talk', icon: '💬' }] : []), ...gardenItems(), ...(level.id === 'home' ? homeItems(hero) : []), ...(level.id === 'base' && !riding() ? bunkerItems(hero) : []), ...(level.id === 'base' && !riding() ? dinoItems(hero) : []), ...(level.id === 'base' && !riding() ? coveItems(hero, save) : []), ...(level.id === 'base' && !riding() ? castleItems(hero, save) : []), ...(level.id === 'bunker' ? bunkerLocItems(hero) : []), ...(hero.passenger || canHop() ? [{ id: 'hop', icon: hero.passenger ? '🛬' : '🫶' }] : []), ...(!hero.passenger && save.dragon?.got && DRAGON_OK.includes(level.id) ? [{ id: 'dragon', icon: riding() ? '🛬' : '🐉' }] : []), ...(riding() ? [{ id: 'fire', icon: '🔥' }] : []), ...(kitchen(save).dishes.length && friendNear(hero) ? [{ id: 'treat', icon: '🍽️' }] : []), ...(level.id === 'winter' && atHole(hero) ? [{ id: 'fish', icon: '🎣' }] : []), ...(level.id === 'winter' && !inPond() ? [{ id: 'snowball', icon: '❄️' }] : []), ...ITEMS.map(i => i.id === 'cloak' ? { ...i, icon: hero.invisT > 0 ? '✨' : (hero.invisCool > 0 ? '⏳' : '👻') } : i)].map(i => ({ ...i, n: itemCount(i.id) })), useItem);
   setRes(save.res, level.id === 'autumn');
 }
 

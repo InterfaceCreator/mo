@@ -42,9 +42,10 @@ export const nests = [];       // гнёзда текущей локации (с
 onLevelReset(() => { for (const n of nests) { n.g = null; n.egg = null; } nests.length = 0; });
 
 // описать гнёзда локации (один раз; дальше состояние сохраняется)
-export function defineNests(loc, defs) {
+// key — своя приставка, если в локации гнёзда описывают несколько модулей (на базе: Долина и замок)
+export function defineNests(loc, defs, key = '') {
   defs.forEach((d, i) => {
-    const id = loc + ':' + i;
+    const id = loc + ':' + key + i;
     if (!all.has(id)) { const n = { id, loc, ...d, s: d.s || 1, has: false, away: false, cycle: 0 }; roll(n); all.set(id, n); }
   });
 }

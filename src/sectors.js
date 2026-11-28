@@ -93,6 +93,8 @@ export function setupBaseSectors(w, save, profile, hero, B, at = hero.pos) {
     new Sector({ id: 'base_forest', bounds: { x0: 66, x1: 200, z0: -30, z1: 120 }, build: g => B.forest(g, save) }),
     new Sector({ id: 'base_jungle', bounds: { x0: 200, x1: 300, z0: -30, z1: 120 }, build: g => B.jungle(g) }),
     new Sector({ id: 'base_valley', bounds: { x0: 300, x1: 430, z0: -30, z1: 120 }, build: g => B.valley(g, save) }),
+    // на север через Королевские ворота в стене порталов: луг, ярмарка, ров и замок (castle.js)
+    new Sector({ id: 'base_castle', bounds: { x0: -66, x1: 66, z0: -175, z1: -5 }, build: g => B.castle(g, save) }),
     // на запад через ворота у домика: луг → Пиратская бухта → море с островами (cove.js)
     new Sector({ id: 'base_meadow', bounds: { x0: -130, x1: -66, z0: -40, z1: 130 }, build: g => B.meadow(g, save) }),
     new Sector({ id: 'base_cove', bounds: { x0: -200, x1: -130, z0: -40, z1: 130 }, build: g => B.cove(g, save) }),

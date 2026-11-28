@@ -73,7 +73,26 @@ export const SPECIES = {
   polar:    { name: 'Белый мишка', r: 4, home: I, build: p => buildBeast(p, { body: 0xf4f8ff, snout: 0xdfe8f5, ear: 'round', tail: 'puff', w: 0.95, h: 0.75, d: 1.1, hd: 0.7 }) },
   aurora:   { name: 'Олень северного сияния', r: 6, home: I, build: p => buildBeast(p, { body: 0xdff6ff, antlers: 0x7fffd4, spots: 0x9b6bff, ear: 'point', snout: 0xffffff, tail: 'stub', leg: 0.65, w: 0.75, d: 1.2 }) },
   icedragon:{ name: 'Ледяной дракон', r: 5, home: I, build: p => buildDino(p, { body: 0x7fd4ff, belly: 0xe8f8ff, wings: 0x3fa7ff, spikes: 0xffffff }) },
+  // --- 🏰 Королевский зверинец: только за подвиги в замке (own — из яиц не выпадают). Все с золотой короной ---
+  r_unicorn: { name: 'Королевский единорог', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xf8f0ff, horn: 0xffd23f, ear: 'point', mane: [0x9b6bff, 0xff7ac8, 0x3fa7ff], tail: 'long', tailC: 0x9b6bff, leg: 0.55, d: 1.2 }), 0.31) },
+  r_lion:    { name: 'Королевский лев', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xffc04d, head: 0xffc04d, ear: 'round', earC: 0xc06a1a, tail: 'long', tailC: 0xc8262b, snout: 0xffe6a8, mane: [0xc8262b, 0xd84a1a, 0xc8262b], w: 0.9 }), 0.31) },
+  r_ogonyok: { name: 'Дракончик Огонёк-младший', r: 6, home: [], own: true, royal: true, build: p => crowned(buildDino(p, { body: 0xff8a1a, belly: 0xffe0a0, spikes: 0xffd23f, wings: 0xff5a3d }), 0.3) },
+  r_pony:    { name: 'Пони Звёздочка', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xffc8e0, ear: 'point', mane: RAINBOW, tail: 'long', tailC: 0xff7ac8, snout: 0xfff0f6, spots: 0xffffff, leg: 0.5, w: 0.75, d: 1.1 }), 0.31) },
+  r_owl:     { name: 'Мудрый совёнок', r: 6, home: [], own: true, royal: true, build: p => specs(crowned(buildBird(p, { body: 0x8a6a9a, head: 0x9a7aaa, belly: 0xe8dcf4, eye: 1.5, tufts: true, beak: 0xffc21a, legC: 0xffc21a }), 0.24)) },
+  r_ghostcat:{ name: 'Котик-призрак Кузик', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xeef6ff, ear: 'point', earC: 0xbfdcff, tail: 'long', tailC: 0xdfeeff, snout: 0xffffff, nose: 0x9fb8ff, eye: 1.4, w: 0.7 }), 0.31) },
+  r_swan:    { name: 'Королевский лебедь', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBird(p, { body: 0xffffff, beak: 0xff8a1a, neck: 0.55, wing: 0xf4f4ff, legC: 0x2b2b33 }), 0.24) },
+  r_frog:    { name: 'Лягушка-принц', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0x6fd14a, belly: 0xd8f5a0, eye: 1.6, leg: 0.16, w: 0.85, h: 0.45, d: 0.8, hd: 0.6, nose: 0x3a8a2a, tail: 'none' }), 0.3) },
 };
+// золотая корона на голове (top — полуразмер головы: корона ставится на макушку)
+function crowned(m, top = 0.3) {
+  const h = m.head, y = top + 0.02, G = 0xffd23f, w = top * 1.5;
+  for (const [bw, bd, x, z] of [[w, 0.06, 0, w / 2], [w, 0.06, 0, -w / 2], [0.06, w, w / 2, 0], [0.06, w, -w / 2, 0]]) box(h, bw, 0.12, bd, G, x, y + 0.06, z, { shadow: false });
+  for (const [x, z] of [[-w / 2, w / 2], [w / 2, w / 2], [0, w / 2], [-w / 2, -w / 2], [w / 2, -w / 2]]) box(h, 0.07, 0.12, 0.07, G, x, y + 0.18, z, { shadow: false });
+  box(h, 0.08, 0.08, 0.03, 0xff3a6a, 0, y + 0.07, w / 2 + 0.03, { shadow: false });
+  return m;
+}
+// круглые очки у мудрого совёнка
+function specs(m) { for (const sx of [-1, 1]) box(m.head, 0.16, 0.16, 0.03, 0x2b2b33, sx * 0.11, 0.06, 0.26, { shadow: false }); box(m.head, 0.08, 0.03, 0.03, 0x2b2b33, 0, 0.08, 0.26, { shadow: false }); return m; }
 // динозаврики: рога и воротник, пластины на спине, длинная шея
 function dinoHorns(m) { const h = m.head; box(h, 1.05, 0.75, 0.12, 0xffe0a0, 0, 0.2, -0.42); for (const sx of [-0.22, 0.22]) { const r = box(h, 0.1, 0.1, 0.45, 0xffffff, sx, 0.33, 0.45); r.rotation.x = -0.5; } box(h, 0.1, 0.1, 0.3, 0xffffff, 0, -0.02, 0.55); return m; }
 function dinoPlates(m) { for (let i = 0; i < 5; i++) box(m.body, 0.08, 0.42, 0.36, 0xff6a3d, 0, 1.6 - i * 0.12, 0.3 - i * 0.3); return m; }

@@ -140,7 +140,7 @@ function start(who) {
     const isSit = !!hero.sit || !!hero.slide || !!hero.eat || !!hero.relax || !!hero.climb?.seat || !!hero.climb?.sitPose;   // sitPose — верхом на трицератопсе
     const isSleep = !!hero.sleeping || !!hero.sleep || !!hero.climb?.sleep || !!hero.climb?.lie;   // lie — гамак в бухте (только поза)
     animateHero(hero.model, dt, { speed: hero.animSpeed ?? hero.speed, maxSpeed: WALK, air: !hero.grounded && !hero.climb?.stand, vy: hero.vel.y, carry: !!hero.carrying || (!!hero.climb && !hero.climb.seat && !hero.climb.sitPose && !hero.climb.stand), stun: hero.stun > 0,
-      tool: (isSit || isSleep) ? null : (hero.gardenTool || hero.digTool || hero.toolOut), swing: hero.swing ? hero.swing.t : hero.dig ? hero.dig.t : -1, glide: hero.gliding, sit: isSit, swim: !!hero.swim, spa: hero.spa, spaK: hero.spaK, ride: hero.fly ? 1 : hero.passenger ? 2 : 0,
+      tool: (isSit || isSleep) ? null : (hero.gardenTool || hero.digTool || hero.toolOut), swing: hero.swing ? hero.swing.t : hero.dig ? hero.dig.t : -1, glide: hero.gliding, sit: isSit, swim: !!hero.swim, spa: hero.spa, spaK: hero.spaK, ride: hero.fly ? 1 : hero.passenger ? 2 : hero.mounted ? 1 : 0,
       dacha: hero.dachaAnim, dachaK: hero.dachaK || 0, sleep: isSleep });
     duoAfterAnimate(dt);                // вдвоём: рядом — сердечки
     updateWorld(dt);

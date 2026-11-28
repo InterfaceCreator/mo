@@ -46,6 +46,7 @@ export const CLOTHES = [
   { id: 'cowboy', slot: 'hat', icon: '🤠', name: 'Ковбойская шляпа', price: 700 },
   { id: 'pirate', slot: 'hat', icon: '🏴‍☠️', name: 'Пиратская шляпа', price: 1100 },
   { id: 'crown', slot: 'hat', icon: '👑', name: 'Корона', price: 5000 },
+  { id: 'r_knight', slot: 'suit', icon: '🛡️', name: 'Рыцарские доспехи', price: 0, unlock: s => !!s.castle?.knight, lock: 'стань рыцарем в Королевском замке', body: 0xb8bcc8, arms: 0xa8acb8, legs: 0x9aa0ac, boots: 0x6a6f7a, gloves: 0x8a8f9a, mask: 0xc8ccd8, belt: 0xc8262b, cape: 0xc8262b, look: 'knight' },
   { id: 'horns', slot: 'hat', icon: '🐲', name: 'Рожки дракона', price: 0, unlock: dragonWon, lock: 'победи дракона на Дорожке' },
   { id: 'tee_red', slot: 'shirt', icon: '🟥', name: 'Красная футболка', price: 150, color: 0xe2442a },
   { id: 'tee_blue', slot: 'shirt', icon: '🟦', name: 'Синяя футболка', price: 150, color: 0x3f8fff },
@@ -128,6 +129,26 @@ export const CLOTHES = [
   { id: 'bp_bear', slot: 'bag', icon: '🧸', name: 'Рюкзак-мишка', price: 1000, color: 0xb07a4a, flap: 0x8a5a32, deco: 'bear' },
   { id: 'medal_cup', slot: 'neck', icon: '🏅', name: 'Медаль участника соревнований', price: 0, unlock: cupGot, lock: 'открой подарок у кубка в зоне «Спорт»' },
   { id: 'rocket', slot: 'back', icon: '🚀', name: 'Рюкзак-ракета', price: 2500 },
+  // 🏰 Королевское ателье — продаётся только на ярмарке у замка (castle: true), цена — в королевских коронах 👑, не в монетах
+  { id: 'k_helmet', slot: 'hat', castle: true, icon: '⛑️', name: 'Рыцарский шлем с пером', price: 60 },
+  { id: 'tiara', slot: 'hat', castle: true, icon: '💎', name: 'Диадема принцессы', price: 60 },
+  { id: 'jester', slot: 'hat', castle: true, icon: '🃏', name: 'Колпак весёлого шута', price: 40 },
+  { id: 's_prince', slot: 'suit', castle: true, icon: '🤴', name: 'Костюм принца', price: 150, body: 0x2a5ad8, arms: 0x2a5ad8, legs: WHITE, boots: 0x6a3f1e, gloves: WHITE, belt: GOLD, look: 'prince' },
+  { id: 's_princess', slot: 'suit', castle: true, who: 'mama', icon: '👸', name: 'Платье принцессы', price: 150, body: 0xff8ac0, arms: 0xffb3d8, legs: 0xff8ac0, boots: WHITE, belt: GOLD, look: 'prince' },
+  { id: 'cape_royal', slot: 'cape', castle: true, icon: '🟣', name: 'Королевская мантия', price: 100, color: 0x7a1a9a, star: GOLD },
+  { id: 'cape_knight', slot: 'cape', castle: true, icon: '🔵', name: 'Плащ рыцаря', price: 50, color: 0x2a5ad8 },
+  { id: 'so_knight', slot: 'shoes', castle: true, icon: '🥾', name: 'Латные сапоги', price: 50, color: 0x9aa0ac, sole: 0x6a6f7a, tall: true, shine: true },
+  { id: 'k_shield', slot: 'back', castle: true, icon: '🛡️', name: 'Щит со львом', price: 80 },
+  { id: 'k_sword', slot: 'back', castle: true, icon: '🗡️', name: 'Меч в ножнах', price: 70 },
+  { id: 'k_bow', slot: 'back', castle: true, icon: '🏹', name: 'Лук и колчан со стрелами', price: 70 },
+  { id: 'k_hood', slot: 'hat', castle: true, icon: '🧝', name: 'Капюшон лучника с пером', price: 40 },
+  { id: 'monocle', slot: 'glasses', castle: true, icon: '🧐', name: 'Монокль короля', price: 30 },
+  { id: 's_archer', slot: 'suit', castle: true, icon: '🏹', name: 'Костюм лучника', price: 120, body: 0x2e8b3a, arms: 0x3fae4a, legs: 0x6a4a2a, boots: 0x4a2a12, gloves: 0x6a4a2a, belt: 0x8a5a2b, look: 'archer' },
+  { id: 's_wizard', slot: 'suit', castle: true, icon: '🧙', name: 'Мантия волшебника', price: 150, body: 0x4a3fa8, arms: 0x4a3fa8, legs: 0x4a3fa8, boots: 0x2b2b3a, belt: 0xffd23f, look: 'wizard' },
+  { id: 'cape_ermine', slot: 'cape', castle: true, icon: '🤍', name: 'Горностаевая мантия', price: 120, color: 0xfdfcf8, star: 0x1d1d23 },
+  { id: 'cape_dragon', slot: 'cape', castle: true, icon: '🐉', name: 'Плащ драконьего рыцаря', price: 90, color: 0xb71c1c, star: 0xffd23f },
+  { id: 'so_prince', slot: 'shoes', castle: true, icon: '👞', name: 'Туфли принца', price: 40, color: 0x2a5ad8, sole: 0xffd23f, shine: true },
+  { id: 'so_glass', slot: 'shoes', castle: true, icon: '👠', name: 'Хрустальные туфельки', price: 60, color: 0xbfe9ff, sole: 0xe8f8ff, glow: true },
   { id: 'wings', slot: 'back', icon: '🪽', name: 'Крылья ангела', price: 3000 },
   { id: 'dwings', slot: 'back', icon: '🐉', name: 'Крылья дракона', price: 0, unlock: dragonWon, lock: 'победи дракона на Дорожке' },
 ];
@@ -201,6 +222,21 @@ export function dressHero(m, wear) {
         const bl = group(Bd, 0.35, TY + 0.3, -0.35);
         [[0xff4a4a, -0.3, 1.9], [0xffd23f, 0.15, 2.2], [0x3fa7ff, 0.45, 1.8]].forEach(([col, x, y]) => { box(bl, 0.02, y, 0.02, WHITE, x / 2, y / 2, 0, { shadow: false }); box(bl, 0.42, 0.5, 0.42, col, x, y + 0.2, 0); box(bl, 0.08, 0.08, 0.08, col, x, y - 0.08, 0); });
         o.balloons = bl;
+      } else if (c.id === 'k_sword') {                                                  // меч в ножнах наискосок за спиной, рукоять над плечом
+        const sw = group(Bd, 0, TY, -0.38); sw.rotation.z = 0.6;
+        box(sw, 0.18, 1.3, 0.1, 0x6a3f1e, 0, -0.1, 0); box(sw, 0.2, 0.1, 0.12, 0xffd23f, 0, -0.75, 0);
+        box(sw, 0.5, 0.1, 0.14, 0xffd23f, 0, 0.6, 0); box(sw, 0.1, 0.36, 0.1, 0x3a2a1a, 0, 0.82, 0); box(sw, 0.16, 0.16, 0.14, 0xffd23f, 0, 1.02, 0);
+      } else if (c.id === 'k_bow') {                                                    // лук дугой и колчан со стрелами
+        const bw = group(Bd, -0.1, TY, -0.4); bw.rotation.z = -0.35;
+        for (let i = 0; i < 5; i++) { const t = (i - 2) / 2; box(bw, 0.08, 0.34, 0.08, 0x8a5a2b, Math.abs(t) * -0.18, t * 0.62, 0); }
+        box(bw, 0.02, 1.3, 0.02, 0xffffff, 0.06, 0, 0.02, { shadow: false });
+        const qv = group(Bd, 0.18, TY + 0.05, -0.42); qv.rotation.z = 0.35;
+        box(qv, 0.26, 0.8, 0.26, 0x6a3f1e, 0, 0, 0); for (const dx of [-0.07, 0.07]) { box(qv, 0.04, 0.3, 0.04, 0xd8d8d8, dx, 0.52, 0); box(qv, 0.1, 0.12, 0.05, 0xd8261a, dx, 0.7, 0); }
+      } else if (c.id === 'k_shield') {                                                 // щит на спине: синий, золотая кайма, лев
+        const sh = group(Bd, 0, TY, -0.4);
+        box(sh, 0.86, 1, 0.08, 0x2a5ad8, 0, 0, 0); box(sh, 0.94, 0.1, 0.1, GOLD, 0, 0.5, 0); box(sh, 0.1, 1, 0.1, GOLD, -0.45, 0, 0); box(sh, 0.1, 1, 0.1, GOLD, 0.45, 0, 0);
+        box(sh, 0.6, 0.12, 0.1, GOLD, 0, -0.5, 0); box(sh, 0.3, 0.12, 0.1, GOLD, 0, -0.6, 0);
+        box(sh, 0.36, 0.3, 0.04, 0xffd23f, 0, 0.08, -0.05); box(sh, 0.2, 0.2, 0.04, 0xe8a020, 0, 0.3, -0.05);
       } else if (c.id === 'r_butterfly') {                                              // большие цветные крылья бабочки
         for (const sx of [-1, 1]) {
           const w = group(Bd, sx * 0.12, TY + 0.15, -0.34);
@@ -366,6 +402,21 @@ function suit(P, m, c, ownCape, o) {
   }
   const eyesW = (w, h, r, col = WHITE) => { for (const sx of [-1, 1]) { flat(H, w + 0.05, h + 0.05, sx * 0.15, 0.06, F, BLACK, sx * r); flat(H, w, h, sx * 0.15, 0.06, F + 0.005, col, sx * r); } };
   switch (c.look) {
+    case 'archer':                                                                  // ремень через плечо
+      { const s = box(Bd, 0.12, TH + 0.2, 0.03, 0x8a5a2b, 0, TY, 0.336, { shadow: false }); s.rotation.z = 0.6; }
+      break;
+    case 'wizard':                                                                  // звёздочки на мантии
+      for (const [x, y] of [[-0.2, 0.25], [0.18, 0.05], [-0.1, -0.25], [0.22, -0.3]]) { const s = box(Bd, 0.12, 0.12, 0.03, 0xffd23f, x, TY + y, 0.336, { shadow: false }); s.rotation.z = 0.78; }
+      break;
+    case 'prince':                                                                  // золотые пуговицы и воротник
+      for (let i = 0; i < 3; i++) box(Bd, 0.1, 0.1, 0.03, 0xffd23f, 0, TY + 0.25 - i * 0.22, 0.336, { shadow: false });
+      box(Bd, 0.66, 0.12, 0.7, 0xffd23f, 0, TY + TH / 2 - 0.02, 0);
+      break;
+    case 'knight':                                                                  // шлем с прорезью и пером, на груди — крест
+      box(H, 0.6, 0.1, 0.03, 0x1d1d23, 0, 0.08, 0.36, { shadow: false }); box(H, 0.08, 0.3, 0.03, 0x1d1d23, 0, -0.05, 0.36, { shadow: false });
+      box(H, 0.16, 0.5, 0.5, 0xc8262b, 0, 0.5, -0.05); box(H, 0.8, 0.12, 0.76, 0xffd23f, 0, -0.3, 0);
+      box(Bd, 0.12, 0.46, 0.03, 0xc8262b, 0, TY + 0.05, 0.335, { shadow: false }); box(Bd, 0.4, 0.12, 0.03, 0xc8262b, 0, TY + 0.12, 0.336, { shadow: false });
+      break;
     case 'robot':
       box(H, 0.56, 0.22, 0.03, 0x2b2b3a, 0, 0.06, 0.36); for (const sx of [-1, 1]) box(H, 0.12, 0.08, 0.02, 0x7fe8ff, sx * 0.14, 0.06, 0.38, { shadow: false }).material = glow(0x7fe8ff);
       for (let i = 0; i < 3; i++) box(H, 0.08, 0.04, 0.02, 0x2b2b3a, -0.1 + i * 0.1, -0.16, 0.365, { shadow: false });
@@ -455,6 +506,20 @@ function suit(P, m, c, ownCape, o) {
 }
 
 function hat(H, id) {
+  if (id === 'k_hood') {                                                              // зелёный капюшон лучника с пером
+    box(H, 0.84, 0.5, 0.8, 0x2e8b3a, 0, 0.32, -0.04); box(H, 0.86, 0.6, 0.12, 0x2e8b3a, 0, 0.05, -0.4); box(H, 0.5, 0.3, 0.5, 0x3fae4a, 0, 0.66, -0.12);
+    const f = box(H, 0.08, 0.5, 0.06, 0xd8261a, 0.32, 0.72, -0.1); f.rotation.z = -0.5; return;
+  }
+  if (id === 'k_helmet') {                                                            // рыцарский шлем: закрывает голову, прорезь, красное перо
+    box(H, 0.8, 0.74, 0.76, 0xc8ccd8, 0, 0.02, 0); box(H, 0.62, 0.1, 0.03, BLACK, 0, 0.08, 0.385, { shadow: false }); box(H, 0.08, 0.34, 0.03, BLACK, 0, -0.1, 0.385, { shadow: false });
+    box(H, 0.82, 0.1, 0.78, GOLD, 0, 0.38, 0); for (let i = 0; i < 3; i++) box(H, 0.14, 0.28, 0.24, 0xd8261a, 0, 0.55 + i * 0.12, -0.1 - i * 0.14); return;
+  }
+  if (id === 'tiara') { box(H, 0.8, 0.1, 0.06, GOLD, 0, 0.42, 0.33); for (const [x, h] of [[-0.24, 0.16], [0, 0.26], [0.24, 0.16]]) box(H, 0.1, h, 0.06, GOLD, x, 0.47 + h / 2, 0.33); box(H, 0.14, 0.14, 0.07, 0xff3a8a, 0, 0.6, 0.34, { shadow: false }); return; }
+  if (id === 'jester') {                                                              // колпак шута: два рога в разные стороны, бубенчики
+    box(H, 0.82, 0.2, 0.78, 0xd8261a, -0.2, 0.46, 0); box(H, 0.42, 0.2, 0.78, 0x2fbf4a, 0.2, 0.46, 0);
+    for (const sx of [-1, 1]) { for (let i = 0; i < 3; i++) box(H, 0.26 - i * 0.05, 0.22, 0.26 - i * 0.05, sx < 0 ? 0xd8261a : 0x2fbf4a, sx * (0.32 + i * 0.16), 0.62 + i * 0.12, 0); box(H, 0.14, 0.14, 0.14, GOLD, sx * 0.84, 0.8, 0); }
+    return;
+  }
   if (id === 'grad') { box(H, 0.78, 0.26, 0.74, 0x1d1d23, 0, 0.48, 0); const t = box(H, 1.15, 0.08, 1.15, 0x1d1d23, 0, 0.64, 0); t.rotation.y = 0.78; box(H, 0.04, 0.4, 0.04, 0xffc21a, 0.42, 0.45, 0.2); box(H, 0.1, 0.1, 0.1, 0xffc21a, 0.42, 0.24, 0.2); }
   if (id === 'beanie') { box(H, 0.84, 0.34, 0.8, 0x3fa7ff, 0, 0.5, -0.02); box(H, 0.86, 0.12, 0.82, WHITE, 0, 0.36, -0.02); box(H, 0.22, 0.22, 0.22, WHITE, 0, 0.78, 0); }
   if (id === 'cap_blue') { box(H, 0.8, 0.22, 0.76, 0x2a5ad8, 0, 0.44, -0.02); box(H, 0.7, 0.06, 0.34, 0x2a5ad8, 0, 0.35, 0.48); box(H, 0.12, 0.06, 0.12, WHITE, 0, 0.57, 0); }
@@ -495,6 +560,7 @@ function hat(H, id) {
   }
 }
 function glasses(H, id) {
+  if (id === 'monocle') { box(H, 0.24, 0.24, 0.02, 0xffd23f, 0.15, 0.05, 0.36, { shadow: false }); box(H, 0.18, 0.18, 0.02, 0xcfe9ff, 0.15, 0.05, 0.37, { shadow: false }); box(H, 0.02, 0.5, 0.02, 0xffd23f, 0.26, -0.22, 0.36, { shadow: false }); return; }
   if (id === 'r_stars') {                                                             // очки-звёздочки: розовые звёзды
     for (const sx of [-1, 1]) for (const r of [0, 0.78]) { const s = box(H, 0.22, 0.22, 0.02, r ? 0xffd23f : 0xff5a8a, sx * 0.16, 0.06, 0.36 + (r ? 0.005 : 0), { shadow: false }); s.rotation.z = r; }
     box(H, 0.1, 0.03, 0.02, 0xff5a8a, 0, 0.08, 0.36, { shadow: false }); return;
@@ -510,20 +576,25 @@ function glasses(H, id) {
 
 // ---------- магазин и шкаф ----------
 // shop — магазин (можно купить); иначе — шкаф дома (только купленное). hero — модель героя (переодеваем сразу)
-export function openWardrobe({ save, profile, hero, shop, sfx, persist, onChange }) {
+// only — показать только эти вещи (ярмарка у замка), title — своё название окна
+// wallet — своя валюта (короны замка): { have: () => число, pay: n => …, icon: '👑' }; иначе монеты
+export function openWardrobe({ save, profile, hero, shop, sfx, persist, onChange, only = null, title = null, wallet = null }) {
+  const have = () => wallet ? wallet.have() : save.coins, money = wallet ? `${wallet.icon}` : '<i class="coin"></i>';
   const W = ward(save), $ = id => document.getElementById(id);
-  let tab = 'hat';
-  $('wardT').textContent = shop ? '👕 Магазин одежды' : '🚪 Шкаф';
+  const pick = c => (!c.who || c.who === profile) && (!only || only(c));
+  const slots = SLOTS.filter(([sl]) => CLOTHES.some(c => c.slot === sl && pick(c)));
+  let tab = slots.some(([sl]) => sl === 'hat') ? 'hat' : slots[0][0];
+  $('wardT').textContent = title || (shop ? '👕 Магазин одежды' : '🚪 Шкаф');
   $('wardPic').style.display = $('wardTabs').style.display = '';                   // окно мебели их прячет (furniture.js)
   const look = LOOK_OF[profile] || 'boy';
   const pic = () => { const key = Object.values(W.wear).filter(Boolean).sort().join(',');
     $('wardPic').src = modelThumb(`dressed:${look}:${key}`, s => dressHero(buildHero(s, look), W.wear), { yaw: 0.45, size: 300, dist: 1.5 }); };
   const wear = (c, on) => { W.wear[c.slot] = on ? c.id : null; if (on && c.slot === 'suit') W.wear.shirt = null; if (on && c.slot === 'shirt') W.wear.suit = null; dressHero(hero, W.wear); persist(); onChange && onChange(); };
   const render = () => {
-    $('wardTabs').innerHTML = SLOTS.map(([s, t]) => `<button class="${s === tab ? 'on' : ''}" data-s="${s}">${t}</button>`).join('');
+    $('wardTabs').innerHTML = slots.map(([s, t]) => `<button class="${s === tab ? 'on' : ''}" data-s="${s}">${t}</button>`).join('');
     $('wardTabs').querySelectorAll('button').forEach(b => b.onclick = () => { sfx.tap(); tab = b.dataset.s; render(); });
     const list = $('wardList'); list.innerHTML = '';
-    for (const c of CLOTHES.filter(c => c.slot === tab && (!c.who || c.who === profile))) {   // юбки и блузки — только у мамы
+    for (const c of CLOTHES.filter(c => c.slot === tab && pick(c))) {   // юбки и блузки — только у мамы
       const own = !!W.own[c.id], on = W.wear[c.slot] === c.id, free = c.unlock && c.unlock(save), locked = c.unlock && !free;
       const card = document.createElement('div'); card.className = 'wcard' + (on ? ' on' : '') + (!own && !shop ? ' off' : '') + (c.rare ? ' rare' : '');
       card.innerHTML = `<div class="ic">${c.icon}</div><div class="n">${c.name}</div>`;
@@ -531,15 +602,16 @@ export function openWardrobe({ save, profile, hero, shop, sfx, persist, onChange
       if (own) { b.textContent = on ? 'Снять' : 'Надеть'; b.className = on ? 'take' : ''; }
       else if (c.rare) { b.innerHTML = `✨<small>найди 🎁 ${RARE_WHERE[c.rare]}</small>`; b.className = 'no'; }
       else if (locked) { b.innerHTML = `🔒<small>${c.lock}</small>`; b.className = 'no'; }
+      else if (c.castle && !only) { b.innerHTML = '<small>продаётся на ярмарке у замка 🏰</small>'; b.className = 'no'; }
       else if (!shop) { b.innerHTML = '<small>купи в магазине одежды 👕</small>'; b.className = 'no'; }
       else if (free) b.textContent = 'Взять бесплатно';
-      else { b.innerHTML = `${c.price} <i class="coin"></i>`; b.className = save.coins >= c.price ? '' : 'no'; }
+      else { b.innerHTML = `${c.price} ${money}`; b.className = have() >= c.price ? '' : 'no'; }
       b.onclick = () => {
         if (own) { sfx.tap(); wear(c, !on); }
-        else if (locked || !shop || c.rare) { sfx.nope(); return; }
+        else if (locked || !shop || c.rare || (c.castle && !only)) { sfx.nope(); return; }
         else {
-          if (!free && save.coins < c.price) { sfx.nope(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
-          if (!free) save.coins -= c.price;
+          if (!free && have() < c.price) { sfx.nope(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+          if (!free) { if (wallet) wallet.pay(c.price); else save.coins -= c.price; }
           W.own[c.id] = true; sfx.buy(); wear(c, true);                                   // купил — сразу надел
         }
         render();

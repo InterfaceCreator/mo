@@ -31,36 +31,75 @@ const LOVE_NOTES = [
   'Даже «цруоволит» звучит красиво, когда его пишешь ты',
   'Ты единственная зануда, которую хочется слушать бесконечно',
 ];
+// Вторая пачка — на входе в Пиратскую бухту, Королевский замок и Долину динозавров. Та же схема:
+// через одну, первая смешная, внутри групп — случайно; романтических больше — остаток идёт в конце круга.
+// Прогресс — отдельный (save.vasya2), прощальная — тоже своя, один раз.
+const FUN_NOTES2 = [
+  'Сыночка корзиночка тут бегал и всё нашёл',
+  'Лучшая мама на дне мамы в садике',
+  'Блеск тебе очень идёт, просто чтобы ты знала',
+  'Пиписька',
+  'Бубнилка, найдена. Обзываться разрешено',
+  'Дякую, дякую, мова снова вылезла',
+  'Почётная медаль зануды года. Вручается за особые заслуги',
+  'Ой ) Самое загадочное слово этой игры',
+  'Ахахахахах, я щас уссусь',
+  'Это я наколдовала сказку',
+];
+const LOVE_NOTES2 = [
+  'Ты невероятная. Не забывай об этом, даже если день прошел не по плану',
+  'Улыбнись. Тебе это безумно идёт',
+  'Официальное уведомление: ты сегодня выглядишь преступно хорошо',
+  'Пусть эта записка будет простым напоминанием: ты прекрасна. И ты заслуживаешь слышать это каждый день',
+  'Если вдруг сегодня покажется, что ты с чем-то не справляешься — просто вспомни, сколько всего ты уже прошла и выдержала',
+  'Ты намного сильнее, умнее и интереснее, чем тебе иногда шепчет твой внутренний критик',
+  'Иногда человек просто не видит со стороны, насколько он прекрасен. Ты — именно такой случай',
+  'В тебе гораздо больше глубины, таланта и света, чем ты сама привыкла о себе думать',
+  'Ты не колючая. Ты просто долго была одна',
+  'Тобой можно гордиться. Тобой нужно гордиться',
+  'Каждое утро я пишу тебе принцесса не по привычке, а потому что так и есть',
+  'Ты заслуживаешь, чтобы о тебе заботились, а не только ты обо всех',
+  'Я помню всё не потому, что у меня хорошая память, а потому что это ты',
+  'Волшебница, наколдуй январь побыстрее',
+];
 const LAST_NOTE = 'Склад пуст! Остальные записки хранятся у Васиного папы. Выдаёт по запросу 🐾';
-const TAIL = 3;
-const LOVE = new Set([...LOVE_NOTES, LAST_NOTE]);
+// пачки: forest — вход в лес (save.vasya), places — бухта/замок/динозавры (save.vasya2)
+const PACKS = {
+  forest: { key: 'vasya', fun: FUN_NOTES, love: LOVE_NOTES, tail: 3 },
+  places: { key: 'vasya2', fun: FUN_NOTES2, love: LOVE_NOTES2, tail: 0 },
+};
+const LOVE = new Set([...LOVE_NOTES, ...LOVE_NOTES2, LAST_NOTE]);
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// очередь одного круга: смешная/романтическая через одну, хвост из трёх романтических — в конце
-function makeRound() {
-  const fun = shuffle([...FUN_NOTES]), love = shuffle(LOVE_NOTES.slice(0, -TAIL)), q = [];
+// очередь одного круга: смешная/романтическая через одну, хвост из tail романтических — в конце по порядку
+function makeRound(P) {
+  const fun = shuffle([...P.fun]), love = shuffle(P.love.slice(0, P.love.length - P.tail)), q = [];
   for (let i = 0; i < Math.max(fun.length, love.length); i++) { if (fun[i]) q.push(fun[i]); if (love[i]) q.push(love[i]); }
-  return [...q, ...LOVE_NOTES.slice(-TAIL)];
+  return P.tail ? [...q, ...P.love.slice(-P.tail)] : q;
 }
+export const noteKey = (pack = 'forest') => PACKS[pack].key;
 
 // следующая записка { t, love } — каждый раз новая; сохранение потом делает вызывающий
-export function takeNote(save) {
-  let N = save.vasya;
+export function takeNote(save, pack = 'forest') {
+  const P = PACKS[pack];
+  let N = save[P.key];
   if (!N) {
-    // первый запуск; уже прочитанные по старой схеме — не повторяем в первом круге
-    const read = new Set(save.readNotes || []);
-    N = save.vasya = { q: makeRound().filter(t => !read.has(t)), i: 0, round: 1, bye: !!save.lastNoteShown };
-    delete save.readNotes; delete save.lastNoteType; delete save.lastNoteShown;
+    if (pack === 'forest') {
+      // первый запуск; уже прочитанные по старой схеме — не повторяем в первом круге
+      const read = new Set(save.readNotes || []);
+      N = save.vasya = { q: makeRound(P).filter(t => !read.has(t)), i: 0, round: 1, bye: !!save.lastNoteShown };
+      delete save.readNotes; delete save.lastNoteType; delete save.lastNoteShown;
+    } else N = save[P.key] = { q: makeRound(P), i: 0, round: 1, bye: false };
   }
   if (N.i >= N.q.length) {
     if (!N.bye) { N.bye = true; return { t: LAST_NOTE, love: true }; }
-    N.q = makeRound(); N.i = 0; N.round++;
+    N.q = makeRound(P); N.i = 0; N.round++;
   }
   const t = N.q[N.i++];
   return { t, love: LOVE.has(t) };
 }
-// сброс для проверки — всё с нуля, включая прощальную
-export function resetNotes(save) { delete save.vasya; delete save.readNotes; delete save.lastNoteType; delete save.lastNoteShown; }
+// сброс для проверки — всё с нуля, включая прощальную (обе пачки)
+export function resetNotes(save) { delete save.vasya; delete save.vasya2; delete save.readNotes; delete save.lastNoteType; delete save.lastNoteShown; }
 
 // ---------- Мотин режим: записки от мамы за маленькие подвиги ----------
 // Порядок случайный, без повторов; когда все показаны — новый круг (первой не будет последняя прошлого).

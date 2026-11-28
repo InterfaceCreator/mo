@@ -8,8 +8,8 @@ import { vasyaPos } from './vasya.js';
 
 const FACE = { pushinka: '🐿️', timosha: '🎃', ryaba: '🐔', galya: '👩‍🍳', gena: '🧔', misha: '🧢', vanya: '👦', sonya: '👧', kolya: '⚽', olya: '⚽', masha: '🎨', alisa: '🦆', timur: '🎳', petya: '🏃', vasya: '🐱', borya: '🦫', yosha: '🦔', uhu: '🦉', lisa: '🦊', tyoma: '🐻' };
 const BEAST = { capy: '🐹', goose: '🪿', boar: '🐗', deer: '🦌', brownbear: '🐻', lizard: '🦎', dragon: '🐉', peng: '🐧', dino: '🦖', bear: '🐻‍❄️', icedragon: '🐉', golddragon: '🐲', gorilla: '🦍' };
-const TABS = [['cove', '⚓ Бухта'], ['base', '🏠 База'], ['dino', '🦖 Долина'], ['forest', '🌲 Лес'], ['autumn', '🍂 Осень'], ['track', '🏁 Дорожка']];
-const locOf = id => id === 'cove' || id === 'dino' ? 'base' : id;     // бухта и Долина — части базы
+const TABS = [['cove', '⚓ Бухта'], ['base', '🏠 База'], ['castle', '🏰 Замок'], ['dino', '🦖 Долина'], ['forest', '🌲 Лес'], ['autumn', '🍂 Осень'], ['track', '🏁 Дорожка']];
+const locOf = id => id === 'cove' || id === 'dino' || id === 'castle' ? 'base' : id;     // бухта, Долина и замок — части базы
 const $ = id => document.getElementById(id);
 
 // st: { loc, hero: { x, z, face }, save }
@@ -19,7 +19,7 @@ export function openMap(st) {
   const show = id => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.loc === id)); draw(id, st); };
   tabs.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.loc));
   $('map').classList.add('on');
-  const start = st.loc === 'base' && st.hero ? (st.hero.x < -66 ? 'cove' : st.hero.x > 66 ? 'dino' : 'base') : st.loc;   // открываем там, где ты
+  const start = st.loc === 'base' && st.hero ? (st.hero.x < -66 ? 'cove' : st.hero.x > 66 ? 'dino' : st.hero.z < -8 ? 'castle' : 'base') : st.loc;   // открываем там, где ты
   show(TABS.some(([id]) => id === start) ? start : 'base');
 }
 
