@@ -9,8 +9,11 @@ const T_DAY = 1800, T_SUNSET = 90, T_NIGHT = 240, T_SUNRISE = 90;
 export const DAY_CYCLE = T_DAY + T_SUNSET + T_NIGHT + T_SUNRISE;
 const AT_SUNSET = T_DAY, AT_NIGHT = T_DAY + T_SUNSET, AT_SUNRISE = AT_NIGHT + T_NIGHT;
 
+// под землёй (подземелье замка, castledungeon.js): k = 1 — темно, туман чёрный, фонарь — у героя (pos)
+export const UNDER = { k: 0, pos: new T.Vector3(), was: false };
 let st = null;
 onLevelReset(() => {
+  UNDER.k = 0;
   if (st) {
     if (st.stars) scene.remove(st.stars);
     if (st.moon) scene.remove(st.moon);
@@ -426,7 +429,15 @@ export function updateDayNight(dt, hero, levelId, save) {
     }
   }
 
-  // 6. Обновление плашки времени в HUD (если она есть на странице)
+  // 6. Под землёй: свет неба почти гаснет, чёрный туман близко, фонарь — над героем
+  if (UNDER.k > 0) {
+    if (!UNDER.was) { UNDER.was = true; UNDER.fog = [scene.fog.near, scene.fog.far]; }
+    sun.intensity *= 0.08; hemi.intensity *= 0.42;
+    scene.fog.color.setHex(0x0b0912); scene.fog.near = 5; scene.fog.far = 24;
+    if (st.lampLight) { st.lampLight.position.copy(UNDER.pos); st.lampLight.intensity = 2.2; st.lampAt = null; st.lampK = 0; }
+  } else if (UNDER.was) { UNDER.was = false; scene.fog.near = UNDER.fog[0]; scene.fog.far = UNDER.fog[1]; st.lastSky = ''; if (st.lampLight) st.lampLight.intensity = 0; }
+
+  // 7. Обновление плашки времени в HUD (если она есть на странице)
   updateTimeHud(phase, p);
 }
 

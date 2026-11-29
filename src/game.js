@@ -43,6 +43,7 @@ import { buildMeadow, buildCove, buildSea, coveItems, coveUse, updateCove, coveI
 import { setWho as setCoveWho, COVE } from './covecore.js';
 import { buildCastle, updateCastle, castleItems, castleUse, castleIdle } from './castle.js';
 import { crowns as castleCrowns, addCrowns, YARD as CASTLE_YARD, W as CASTLE_WALL } from './castlecore.js';
+import { inSecret } from './castlesecrets.js';
 import { gearItems, gearUse, updateGear, gearSpeed, gearJump } from './royalgear.js';
 import { panel } from './furniture.js';
 import { net, qrHost, qrAccept, duoOff } from './net.js';
@@ -184,7 +185,7 @@ function enter(id, spawn, owner = null) {
   hero.pos.set(spawn.x, groundY(spawn.x, spawn.z), spawn.z); hero.vel.set(0, 0, 0);
   hero.face = spawn.face; hero.model.root.rotation.y = spawn.face; hero.safe = hero.pos.clone();
   hero.swing = hero.climb = hero.dig = hero.digTool = null; hero.camFloor = undefined; hero.camPitchMin = id === 'bunker' ? 0.75 : 0; hero.stun = 0;
-  hero.sled = false; hero.ice = false; hero.swim = false; hero.relax = false; hero.sea = undefined; hero.dive = false; hero.camAt = null; hero.camMax = undefined;                // санки и каток — только в Зимней долине
+  hero.sled = false; hero.ice = false; hero.swim = false; hero.relax = false; hero.sea = undefined; hero.dive = false; hero.camAt = null; hero.camMax = undefined; hero.fpv = false;                // санки и каток — только в Зимней долине
   cam.yaw = spawn.face + Math.PI; cam.init = false;
   portalCool = 1;
 }
@@ -856,7 +857,7 @@ export function updateGame(dt) {
 
   // глубокая вода (озеро): плюх (в яме бункера глубоко — это не вода) — и герой снова на берегу, где стоял последний раз
   if (hero.grounded && p.y > -0.6) { if (!hero.dry) hero.dry = new T.Vector3(); if ((hero.dryT = (hero.dryT || 0) - dt) <= 0) { hero.dry.copy(p); hero.dryT = 0.4; } }
-  if (p.y < -2 && hero.dry && !inPit(p) && !inDinoPit(p) && hero.sea === undefined) { puff('💦', p.clone().setY(0.5), { size: 1.8, rise: 1 }); SFX.caught(); p.copy(hero.dry); hero.vel.set(0, 0, 0); toast('💦 Глубоко! Прыгай по кочкам'); }
+  if (p.y < -2 && hero.dry && !inPit(p) && !inDinoPit(p) && !inSecret(p) && hero.sea === undefined) { puff('💦', p.clone().setY(0.5), { size: 1.8, rise: 1 }); SFX.caught(); p.copy(hero.dry); hero.vel.set(0, 0, 0); toast('💦 Глубоко! Прыгай по кочкам'); }
 
   // сторож догнал — яйцо летит обратно в гнездо
   const caught = updateGuards(dt, hero);
@@ -1122,11 +1123,12 @@ export function updateGame(dt) {
         save.found[data.s] = true; save.pets.push(data); rebuildPen(save.pets, save.penCap, { data, from: hero.pos.clone() }); persist();
         SFX.fanfare(); kidMoment(); fireworks(hero.pos.clone().setY(hero.pos.y + 5), 14); confetti(hero.pos, 80);
         toast(`🐾 Новый королевский питомец: ${nm}!<small>за то, что смог${MOTYA()} ${ke.pet.why} · уже гуляет в загоне · небесный доход 👑</small>`);
-        notify({ icon: '🐾', title: nm, text: `Король Добрыня дарит тебе особого питомца — ${nm}! Таких нет ни в одном яйце, только за подвиги в замке. Всего в Королевском зверинце 8 зверей — король расскажет, за что дают остальных.`, keep: true });
+        notify({ icon: '🐾', title: nm, text: ke.pet.note || `Король Добрыня дарит тебе особого питомца — ${nm}! Таких нет ни в одном яйце, только за подвиги в замке. Всего в Королевском зверинце 8 зверей — король расскажет, за что дают остальных.`, keep: true });
       }
       if (ke.big) kidMoment();
       if (ke.say) toast(ke.say);
       for (const m of ke.says || []) toast(m);
+      if (ke.news) { SFX.fanfare(); notify({ icon: '🗝️', title: 'В замке появились тайны!', text: `В Королевском замке нашли 10 тайных комнат: Конфетную, Пещеру эха, Комнату вверх тормашками, Облачный домик и другие. Входы спрятаны: где-то надо потянуть факел, где-то — нажать на кирпич или залезть в шкаф. В каждой комнате — сундук с подарком, которого больше нигде нет! Подсказки — на 🗺️ Карте тайн у входа в тронный зал. А за замком вырос 🌿 Королевский лабиринт — каждый день новый, в центре кубок 🏆. И ещё: в кухне дворца есть люк-погреб 🕳️ — он ведёт в огромное тёмное подземелье старого короля! Там гном, рычаги, брызгалки и сокровищница, где спит дракончик.`, keep: true }); }
       if (ke.welcome) { SFX.fanfare(); kidMoment(); toast('🏰 Королевский замок!<small>король Добрыня ждёт в тронном зале дворца — у него есть задания для будущего рыцаря ⚔️</small>'); }
     } else castleIdle(hero);
     const vg = updateVillage(dt, hero);

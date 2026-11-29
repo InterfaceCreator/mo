@@ -7,6 +7,7 @@ const PITCH_MIN = 0.02, PITCH_MAX = 1.25, PITCH_DEF = 0.32;
 const DIST_MIN = 4, DIST_MAX = 18;
 const RETURN_AFTER = 2000;     // мс без касания камеры — и она возвращается за спину
 const HEAD = 2.3;              // куда смотрит камера: чуть выше плеч
+const EYE = 2.05, FPV_PITCH = 0.06;   // от первого лица: высота глаз и взгляд чуть вниз
 
 const dir = new T.Vector3(), target = new T.Vector3();
 
@@ -26,17 +27,25 @@ export function updateCam(c, dt, hero, { look, zoom, lastLook }) {
   if (performance.now() - lastLook > RETURN_AFTER && hero.speed > 1.5 && away > 0) {
     const k = Math.min(hero.speed / 9, 1) * away;
     c.yaw = dampAngle(c.yaw, hero.face + Math.PI, 1.8 * k, dt);
-    c.pitch = damp(c.pitch, PITCH_DEF, 1.2 * k, dt);
+    c.pitch = damp(c.pitch, hero.fpv ? FPV_PITCH : PITCH_DEF, 1.2 * k, dt);
   }
+  // fpv — вид от первого лица (лабиринт замка): при входе смотрим вперёд, при выходе — как было
+  if (!!hero.fpv !== !!c.fpvOn) { c.fpvOn = !!hero.fpv; c.pitch = c.fpvOn ? FPV_PITCH : PITCH_DEF; if (c.fpvOn) c.yaw = hero.face + Math.PI; }
 
   if (hero.camPitchMin && c.pitch < hero.camPitchMin) c.pitch = hero.camPitchMin;
   // точка, на которую смотрим: по высоте сглажена, чтобы прыжки не дёргали картинку
   const p = hero.camAt || hero.pos;                                       // camAt — смотрим не на героя (полёт попугая в бухте)
-  if (!c.init) { c.ty = p.y + HEAD; c.cur = c.dist; c.init = true; }
+  if (!c.init || hero.camSnap) { c.ty = p.y + HEAD; c.cur = Math.min(c.dist, hero.camMax || c.dist); c.init = true; if (hero.camSnap) c.yaw = hero.face + Math.PI; hero.camSnap = false; }   // camSnap — героя перенесли (тайный ход): камера сразу за ним
   c.ty = damp(c.ty, p.y + HEAD, hero.grounded || hero.camAt ? 10 : 3, dt);
   target.set(p.x, c.ty, p.z);
 
   dir.set(Math.sin(c.yaw) * Math.cos(c.pitch), Math.sin(c.pitch), Math.cos(c.yaw) * Math.cos(c.pitch));
+  if (c.fpvOn) {                                                          // глаза героя: камера в голове, героя не рисуем
+    camera.position.set(p.x, p.y + EYE, p.z);
+    camera.lookAt(p.x - dir.x, p.y + EYE - dir.y, p.z - dir.z);
+    if (!hero.ghost) hero.model.root.visible = false;
+    c.cur = 1; return;
+  }
 
   // стены: камера придвигается к герою сразу, а отъезжает обратно плавно
   // идём от героя к камере мелкими шагами, пока не упрёмся в блок

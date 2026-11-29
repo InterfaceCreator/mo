@@ -7,6 +7,8 @@
 //      1 этаж — 👑 тронный зал (в два этажа высотой, с галереей), 🍽️ столовая, 🍳 кухня, 🛡️ оружейная, зал с лестницей;
 //      2 этаж — 📚 библиотека (с тайной комнатой за книжным шкафом), 🛏️ королевская спальня, 💰 сокровищница (5 ключей);
 //      3 этаж — 🧙 комната волшебника с котлом, 🧸 чердак с игрушками (тут живёт привидение Кузя), 🔭 обсерватория с балконом.
+//   🗝️ 10 тайных комнат (castlesecrets.js) и 🌿 Королевский лабиринт за замком — каждый день новый (castlemaze.js);
+//   ⛏️ подземелье старого короля под всем замком — вход через погреб на кухне (castledungeon.js).
 // Занятия и задания короля («Путь рыцаря») — castleplay.js; общие координаты — castlecore.js.
 import { T, scene, group, box, mat } from './engine.js';
 import { solid, tree, addCollider, onLevelReset } from './world.js';
@@ -18,6 +20,9 @@ import { defineNests } from './eggs.js';
 import { CASTLE, PAL, STAIRS, ROOMS, SHOPS, FAIR_Z, W, M, TW, L, IN, YARD, STONE, STONE2, DARK, ROOF_R, ROOF_B, GOLD, RED, GRASS, castleSave, label, seeded, sign, addCrowns } from './castlecore.js';
 import { buildPlay, playItems, playUse, updatePlay, playIdle, PLAY_BUSY, hintText } from './castleplay.js';
 import { buildFolk, folkItems, folkUse, updateFolk } from './castlefolk.js';
+import { buildSecrets, secretsItems, secretsUse, updateSecrets, secretsDrum, secretHint } from './castlesecrets.js';
+import { buildMaze, mazeItems, mazeUse, updateMaze, mazeIdle, MAZE_RECT } from './castlemaze.js';
+import { buildDungeon, dungeonItems, dungeonUse, updateDungeon, dungeonIdle } from './castledungeon.js';
 
 export { CASTLE } from './castlecore.js';
 const BRIDGE = { x0: -3, x1: 3, z0: M.z1 - 6, z1: M.z1 };                  // мост над южным рвом
@@ -280,7 +285,8 @@ function buildPalace(g) {
   solid(g, 1.8, 0.9, 1.2, 0x3fa7ff, -10.5, f2, -92.6); box(g, 1.9, 0.15, 1.3, GOLD, -10.5, f2 + 0.85, -92.6);
   // комната у лестницы на 2 этаже: картины
   for (const [x, c] of [[11, 0xff8a3d], [20.5, 0x5fd84a]]) {   // двери в сокровищницу (x 14.3…16.7) не закрываем
-    box(g, 2.4, 1.8, 0.1, c, x, f2 + 3, -93.6, { shadow: false }); box(g, 2.7, 2.1, 0.08, GOLD, x, f2 + 3, -93.65, { shadow: false }); }
+    const a = box(g, 2.4, 1.8, 0.1, c, x, f2 + 3, -93.6, { shadow: false }), b = box(g, 2.7, 2.1, 0.08, GOLD, x, f2 + 3, -93.65, { shadow: false });
+    if (x === 11) a.rotation.z = b.rotation.z = 0.2; }                                    // оранжевая висит криво — за ней тайный ход (castlesecrets.js)
   // 💰 сокровищница: горы золота, кубки, самоцветы
   for (const [x, z, s] of [[11, -105, 1.4], [20, -105.5, 1.2], [21, -98, 1], [10.5, -98.5, 0.9]]) { box(g, s * 1.6, s * 0.6, s * 1.6, GOLD, x, f2 + s * 0.3, z); box(g, s, s * 0.5, s, 0xffe680, x, f2 + s * 0.85, z); }
   for (const [x, z, c] of [[13, -99, 0xff3a6a], [18, -100, 0x3fa7ff], [16, -97, 0x5fd84a]]) { box(g, 0.8, 1.2, 0.8, 0xe8dcc0, x, f2 + 0.6, z); box(g, 0.5, 0.5, 0.5, c, x, f2 + 1.5, z); }
@@ -448,9 +454,12 @@ export function buildCastle(g, save) {
 
   buildPlay(g, save);                                 // король, ключи, тайник, турнир, тир, привидение, дракончик…
   buildFolk(g, save);                                 // жители замка и дела в комнатах
+  buildSecrets(g, save);                              // 🗝️ тайные комнаты
+  buildMaze(g, save);                                 // 🌿 лабиринт
+  buildDungeon(g, save);                              // ⛏️ подземелье
 
   // деревья и цветы по краям (не на дороге, не у построек)
-  const busy = (x, z) => (x > M.x0 - 3 && x < M.x1 + 3 && z > M.z0 - 3 && z < M.z1 + 3) || (z > -38 && z < -16) || (x > 48 && z > -30) || Math.hypot(x - D.x, z - D.z) < 16 || CATS.some(c => Math.hypot(x - c.x, z - c.z) < 6 || Math.hypot(x - c.to.x, z - c.to.z) < 5) || (z > -14) || PLAY_BUSY.some(([a0, a1, b0, b1]) => x > a0 && x < a1 && z > b0 && z < b1);
+  const busy = (x, z) => (x > M.x0 - 3 && x < M.x1 + 3 && z > M.z0 - 3 && z < M.z1 + 3) || (z > -38 && z < -16) || (x > 48 && z > -30) || Math.hypot(x - D.x, z - D.z) < 16 || CATS.some(c => Math.hypot(x - c.x, z - c.z) < 6 || Math.hypot(x - c.to.x, z - c.to.z) < 5) || (z > -14) || [...PLAY_BUSY, MAZE_RECT].some(([a0, a1, b0, b1]) => x > a0 && x < a1 && z > b0 && z < b1);
   for (let i = 0, n = 0; i < 500 && n < 40; i++) {
     const x = L.x0 + 4 + R() * (L.x1 - L.x0 - 8), z = L.z0 + 4 + R() * (L.z1 - L.z0 - 8);
     if (busy(x, z)) continue;
@@ -461,7 +470,7 @@ export function buildCastle(g, save) {
     if (busy(x, z)) continue;
     box(g, 0.08, 0.4, 0.08, 0x3fae3a, x, 0.2, z, { shadow: false, studs: false }); box(g, 0.3, 0.2, 0.3, [0xff5a8a, 0xffd23f, 0xffffff, 0x9b6bff][i % 4], x, 0.45, z, { shadow: false, studs: false });
   }
-  [['bunny', 50, -140], ['squirrel', -40, -150], ['hedgehog', 54, -90]].forEach(([k, x, z]) => addCritter(k, x, z, { x, z, r: 8 }));
+  [['bunny', 50, -140], ['squirrel', 10, -168], ['hedgehog', 54, -90]].forEach(([k, x, z]) => addCritter(k, x, z, { x, z, r: 8 }));
   for (const [x, z] of [[-20, -28], [30, -26], [50, -60], [20, -160]]) addButterfly(x, z);
 }
 
@@ -478,12 +487,12 @@ function knight(g, x, z) {
 const near = (p, x, z, r) => Math.hypot(p.x - x, p.z - z) < r;
 export function castleItems(hero, save) {
   if (!st) return [];
-  const out = [...playItems(hero, save), ...folkItems(hero, save)];
+  const out = [...playItems(hero, save), ...folkItems(hero, save), ...secretsItems(hero, save), ...mazeItems(hero), ...dungeonItems(hero, save)];
   if (hero.climb) return out;
   const p = hero.pos;
   for (const c of st.cats) if (near(p, c.x, c.z, 3) && p.y < 1.5) out.push({ id: 'g_castle_cat_' + c.id, icon: '🎯' });
   if (near(p, CASTLE.lever.x, CASTLE.lever.z, 2.4) && p.y < 1.5) out.push({ id: 'g_castle_bridge', icon: '🌉' });
-  if (p.y > TW.h - 1 && near(p, TW.x, TW.z, 7)) out.push({ id: 'g_castle_slide', icon: '🛝' });
+  if (p.y > TW.h - 1 && p.y < TW.h + 4 && near(p, TW.x, TW.z, 7)) out.push({ id: 'g_castle_slide', icon: '🛝' });
   return out;
 }
 
@@ -515,7 +524,11 @@ export function castleUse(act, hero, save, ctx) {
     cs.slides = (cs.slides || 0) + 1; ctx.persist();
     return;
   }
-  if (act.startsWith('folk_') || act.startsWith('do_')) return folkUse(act, hero, save, { ...ctx, hint: () => hintText(save) });
+  if (act.startsWith('sec_')) return secretsUse(act.slice(4), hero, save, ctx);
+  if (act.startsWith('maze_')) return mazeUse(act.slice(5), hero, save, ctx);
+  if (act.startsWith('dun_')) return dungeonUse(act.slice(4), hero, save, ctx);
+  if (act === 'do_drum') secretsDrum(save, ctx);
+  if (act.startsWith('folk_') || act.startsWith('do_')) return folkUse(act, hero, save, { ...ctx, hint: () => { const sh = secretHint(save); return sh && Math.random() < 0.5 ? sh : hintText(save); } });
   playUse(act, hero, save, ctx);
 }
 
@@ -538,7 +551,11 @@ export function updateCastle(dt, hero, save) {
   if (inYard && !cs.giftCrowns) { cs.giftCrowns = true; addCrowns(save, 30); ev.save = true; (ev.says = ev.says || []).push('👑 Подарок от короля: 30 королевских корон!<small>трать на ярмарке у дороги к замку: одежда, зверюшки, яйца</small>'); }
   updatePlay(dt, hero, save, ev);
   updateFolk(dt, hero, save, ev);
+  updateSecrets(dt, hero, save, ev);
+  updateMaze(dt, hero, save, ev);
+  updateDungeon(dt, hero, save, ev);
+  if (inYard && cs.visited && !cs.newsSecrets) { cs.newsSecrets = true; ev.save = true; ev.news = true; }   // новость: тайные комнаты и лабиринт
   return ev;
 }
 // вне замка (сектор спит): довести до конца то, что идёт само (пирог на голове, полёт)
-export function castleIdle(hero) { playIdle(hero); }
+export function castleIdle(hero) { playIdle(hero); mazeIdle(hero); dungeonIdle(); }

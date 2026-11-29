@@ -19,6 +19,8 @@ export const BUDDIES = {
   owl: { icon: '🦉', name: 'Совёнок Ух', price: 35, fx: '💤' },
   drake: { icon: '🐲', name: 'Мини-дракончик Чих', price: 90, fx: '🔥' },
   bee: { icon: '🐝', name: 'Пчёлка Жужа', price: 20, fx: '🌼' },
+  bat: { icon: '🦇', name: 'Летучая мышка Пискля', secret: true, fx: '🎵' },        // secret — не продаются: подарки из тайных комнат замка (castlesecrets.js)
+  cloud: { icon: '🌧️', name: 'Тучка Капелька', secret: true, fx: '💧' },
 };
 export const TRAILS = {
   stars: { icon: '⭐', name: 'Звёздная пыльца', price: 10, fx: ['⭐', '✨'] },
@@ -26,6 +28,8 @@ export const TRAILS = {
   fire: { icon: '🔥', name: 'Огненные следы', price: 15, fx: ['🔥'] },
   snow: { icon: '❄️', name: 'Снежная пыльца', price: 10, fx: ['❄️'] },
   rainbow: { icon: '🌈', name: 'Радужная пыльца', price: 25, fx: ['❤️', '🧡', '💛', '💚', '💙', '💜'] },
+  candy: { icon: '🍭', name: 'Конфетный след', secret: true, fx: ['🍬', '🍭', '🍫'] },
+  gold: { icon: '🪙', name: 'Золотая пыль', secret: true, fx: ['🪙', '✨'] },                // из сокровищницы подземелья (castledungeon.js)
 };
 const MOUNT_OK = ['base', 'forest', 'autumn', 'winter', 'desert', 'ice'];   // на улице; в доме, школе, бункере и на Дорожке — пешком
 
@@ -55,7 +59,13 @@ function buddyModel(kind) {
     box(g, 0.25, 0.35, 0.2, 0xff8ad0, 0, 0, 0); box(g, 0.2, 0.2, 0.2, 0xffdcc0, 0, 0.28, 0); box(g, 0.22, 0.08, 0.22, 0xffd23f, 0, 0.42, 0);
     for (const sx of [-1, 1]) { const w = box(g, 0.4, 0.3, 0.03, 0xbfe9ff, sx * 0.25, 0.1, -0.1, { shadow: false }); w.material = new T.MeshBasicMaterial({ color: 0xdff4ff, transparent: true, opacity: 0.75 }); w.userData.wing = sx; }
   } else if (kind === 'owl') { const m = buildBird(g, { body: 0x9c7a54, head: 0xb08a60, belly: 0xe8d4b0, eye: 1.5, tufts: true, beak: 0xffc21a, legC: 0xffc21a }); m.root.scale.setScalar(0.45); }
-  else if (kind === 'drake') { const m = buildDino(g, { body: 0x3fd35f, belly: 0xe8ffb0, spikes: 0xffd23f, wings: 0x2fa84a }); m.root.scale.setScalar(0.4); }
+  else if (kind === 'bat') {
+    box(g, 0.3, 0.3, 0.3, 0x4a3a5a, 0, 0, 0); for (const sx of [-1, 1]) { box(g, 0.08, 0.14, 0.06, 0x4a3a5a, sx * 0.1, 0.2, 0, { shadow: false }); box(g, 0.06, 0.06, 0.03, 0xffe14d, sx * 0.07, 0.04, 0.16, { shadow: false }); }
+    for (const sx of [-1, 1]) { const w = box(g, 0.45, 0.04, 0.3, 0x2b2236, sx * 0.35, 0.05, 0, { shadow: false }); w.userData.wing = sx; }
+  } else if (kind === 'cloud') {
+    for (const [dx, dy, s] of [[0, 0, 0.45], [0.35, -0.05, 0.32], [-0.35, -0.05, 0.34], [0.1, 0.18, 0.3]]) { const c = new T.Mesh(new T.SphereGeometry(s, 10, 8), new T.MeshLambertMaterial({ color: 0xe8eef8 })); c.position.set(dx, dy, 0); g.add(c); }
+    for (const sx of [-1, 1]) box(g, 0.06, 0.08, 0.03, 0x1d1d23, sx * 0.12, 0.05, 0.44, { shadow: false });
+  } else if (kind === 'drake') { const m = buildDino(g, { body: 0x3fd35f, belly: 0xe8ffb0, spikes: 0xffd23f, wings: 0x2fa84a }); m.root.scale.setScalar(0.4); }
   else {
     box(g, 0.3, 0.25, 0.35, 0xffd23f, 0, 0, 0); for (let i = 0; i < 2; i++) box(g, 0.31, 0.06, 0.08, 0x1d1d23, 0, 0, -0.06 + i * 0.12, { shadow: false });
     for (const sx of [-1, 1]) { const w = box(g, 0.25, 0.04, 0.2, 0xffffff, sx * 0.2, 0.15, 0, { shadow: false }); w.userData.wing = sx; }

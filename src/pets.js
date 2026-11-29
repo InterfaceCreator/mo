@@ -82,6 +82,15 @@ export const SPECIES = {
   r_ghostcat:{ name: 'Котик-призрак Кузик', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xeef6ff, ear: 'point', earC: 0xbfdcff, tail: 'long', tailC: 0xdfeeff, snout: 0xffffff, nose: 0x9fb8ff, eye: 1.4, w: 0.7 }), 0.31) },
   r_swan:    { name: 'Королевский лебедь', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBird(p, { body: 0xffffff, beak: 0xff8a1a, neck: 0.55, wing: 0xf4f4ff, legC: 0x2b2b33 }), 0.24) },
   r_frog:    { name: 'Лягушка-принц', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0x6fd14a, belly: 0xd8f5a0, eye: 1.6, leg: 0.16, w: 0.85, h: 0.45, d: 0.8, hd: 0.6, nose: 0x3a8a2a, tail: 'none' }), 0.3) },
+  // --- 🗝️ тайные питомцы замка: из тайных комнат (castlesecrets.js) и лабиринта (castlemaze.js) ---
+  r_sloth:   { name: 'Ленивец Вверхтормашкин', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xa8865e, head: 0xe8d0a8, ear: 'none', snout: 0xf4e4c8, nose: 0x3a2a1a, eye: 1.2, tail: 'stub', leg: 0.42, w: 0.8, h: 0.55, d: 0.9, hd: 0.6 }), 0.3) },
+  r_mouse:   { name: 'Мышонок-рыцарь Пик', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xb8b8c8, head: 0xc8c8d8, ear: 'round', earC: 0xffb8c8, tail: 'long', tailC: 0xffb8c8, snout: 0xffd0d8, nose: 0xff7a9a, leg: 0.2, w: 0.6, h: 0.45, d: 0.8, hd: 0.55 }), 0.28) },
+  r_snowcat: { name: 'Снежный барсик', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0xf4f8ff, spots: 0x8a9aaa, ear: 'round', earC: 0xdfe8f4, tail: 'big', tailC: 0xf4f8ff, snout: 0xffffff, nose: 0xffa0b8, eye: 1.3, w: 0.75 }), 0.31) },
+  r_ember:   { name: 'Дракончик Уголёк', r: 6, home: [], own: true, royal: true, build: p => crowned(buildDino(p, { body: 0x5a2a2a, belly: 0xff8a1a, spikes: 0xffd23f, wings: 0xff5a1a }), 0.3) },
+  r_pearl:   { name: 'Жемчужная черепашка', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0x7fe0d0, shell: 0xf4f0ff, shellTop: 0xffd8f0, shellDot: 0xbfe9ff, leg: 0.18, h: 0.45, tail: 'stub', hd: 0.5 }), 0.25) },
+  r_hedgehog:{ name: 'Ёжик-садовник', r: 6, home: [], own: true, royal: true, build: p => crowned(buildBeast(p, { body: 0x9a7b5a, head: 0xd9b48c, quills: 0x3fae3a, snout: 0xd9b48c, nose: 0x222222, ear: 'round', leg: 0.18, w: 0.8, h: 0.5, d: 0.85, tail: 'none' }), 0.3) },
+  r_sonya:   { name: 'Дракончик Соня', r: 6, home: [], own: true, royal: true, build: p => crowned(buildDino(p, { body: 0x9b6bff, belly: 0xf0e0ff, spikes: 0xffd23f, wings: 0x7a4ad8 }), 0.3) },
+  r_keeper:  { name: 'Золотой дракончик тайн', r: 6, home: [], own: true, royal: true, build: p => crowned(buildDino(p, { body: 0xffd23f, belly: 0xfff3a0, spikes: 0xff8a1a, wings: 0xffb020 }), 0.3) },
 };
 // золотая корона на голове (top — полуразмер головы: корона ставится на макушку)
 function crowned(m, top = 0.3) {

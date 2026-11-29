@@ -149,6 +149,9 @@ export const CLOTHES = [
   { id: 'cape_dragon', slot: 'cape', castle: true, icon: '🐉', name: 'Плащ драконьего рыцаря', price: 35, color: 0xb71c1c, star: 0xffd23f },
   { id: 'so_prince', slot: 'shoes', castle: true, icon: '👞', name: 'Туфли принца', price: 15, color: 0x2a5ad8, sole: 0xffd23f, shine: true },
   { id: 'so_glass', slot: 'shoes', castle: true, icon: '👠', name: 'Хрустальные туфельки', price: 25, color: 0xbfe9ff, sole: 0xe8f8ff, glow: true },
+  // 🗝️ из тайных комнат замка (castlesecrets.js): не продаются — только в сундуках
+  { id: 's_pajama', slot: 'suit', icon: '🌙', name: 'Пижамка со звёздами', price: 0, unlock: s => !!s.castle?.sec?.got?.pillow, lock: 'найди тайную комнату в замке 🗝️', body: 0x3a5ad8, arms: 0x5a7ae8, legs: 0x3a5ad8, boots: 0xffffff, belt: 0xffe14d },
+  { id: 'cape_gallery', slot: 'cape', icon: '🟡', name: 'Золотой плащ художника', price: 0, unlock: s => !!s.castle?.sec?.got?.gallery, lock: 'найди тайную комнату в замке 🗝️', color: 0xffc21a, star: 0xc8262b },
   { id: 'wings', slot: 'back', icon: '🪽', name: 'Крылья ангела', price: 3000 },
   { id: 'dwings', slot: 'back', icon: '🐉', name: 'Крылья дракона', price: 0, unlock: dragonWon, lock: 'победи дракона на Дорожке' },
 ];
