@@ -150,7 +150,7 @@ export function folkUse(act, hero, save, ctx) {
     arc(m, V3(-14, 1.2, -102.6), V3(fs.plate.x, fs.plate.y + 0.07 + k * 0.13, fs.plate.z), 0.7, 2.2, () => {
       fs.flip = false; fs.pancakes.push(m); SFX.pop(); m.rotation.y = rnd(-0.3, 0.3);
       if (fs.pancakes.length >= 5) {
-        cs.pancakeAt = Date.now(); cs.pancakes = (cs.pancakes || 0) + 1; ctx.persist(); const won = addCrownsDaily(save, 'pancake', 10, 40); SFX.fanfare();
+        cs.pancakeAt = Date.now(); cs.pancakes = (cs.pancakes || 0) + 1; ctx.persist(); const won = addCrownsDaily(save, 'pancake', 10, 80); SFX.fanfare();
         confetti(fs.plate.clone().setY(2), 40); toast(`🥞 Пять блинчиков! Повар Пончик: «Молодец! ${won ? `Держи ${won} 👑!` : 'Завтра будут ещё короны!'}»`);
         setTimeout(() => { if (!fs) return; for (const q of fs.pancakes) q.parent?.remove(q); fs.pancakes.length = 0; }, 3000);
       } else toast(`🥞 Оп! Блинчик на тарелке: ${fs.pancakes.length} из 5`);
@@ -161,7 +161,7 @@ export function folkUse(act, hero, save, ctx) {
     fs.dummyHits++; fs.dummyT = 3; fs.wobble = 1; SFX.kick(); puff(pick(['💥', '⭐', '💫']), V3(15.5, 2.4, -100.4), { size: 1 });
     if (fs.dummyHits >= 10) {
       fs.dummyHits = 0; const fresh = (cs.dummyAt || 0) + 180000 < Date.now();
-      const won = fresh ? addCrownsDaily(save, 'dummy', 5, 25) : 0; if (fresh) { cs.dummyAt = Date.now(); ctx.persist(); }
+      const won = fresh ? addCrownsDaily(save, 'dummy', 5, 50) : 0; if (fresh) { cs.dummyAt = Date.now(); ctx.persist(); }
       SFX.fanfare(); toast(`🗡️ Десять ударов! Сильн${ctx.mama ? 'ая' : 'ый'} как настоящий рыцарь!${won ? `<small>+${won} 👑</small>` : ''}`);
     } else toast(`🗡️ Бац! ${fs.dummyHits} из 10`);
     return;

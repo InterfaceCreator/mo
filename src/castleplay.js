@@ -155,6 +155,27 @@ export function buildPlay(g, save) {
   box(gh, 0.22, 0.18, 0.05, 0x1d1d23, 0, 0.75, 0.46, { shadow: false });
   pl.ghost = { g: gh, k: 0, i: cs.gspot ?? 0, lbl: makeLabel(3, 0.8) }; scene.add(pl.ghost.lbl); pl.ghost.lbl.visible = false;
   refreshLabels(cs);
+  // 👑 монетки-короны по всему замку: до 8 сразу, новая — каждые 15 секунд в другом месте
+  pl.crownMs = []; pl.crownT = 0;
+  for (let i = 0; i < 8; i++) spawnCrown(g);
+}
+// где появляются коронки: двор, стены, дворец (3 этажа), Главная башня, ров, луг вокруг
+const CROWN_SPOTS = [
+  [-28, 0, -58], [-20, 0, -56], [10, 0, -58], [20, 0, -57], [-8, 0, -74], [8, 0, -74], [28, 0, -66], [-30, 0, -82], [30, 0, -92], [-29, 0, -104], [29, 0, -104], [0, 0, -62],
+  [-20, 11, -49.5], [20, 11, -49.5], [-34.5, 11, -68], [34.5, 11, -95], [0, 11, -110.5], [-34.5, 11, -100], [34.5, 11, -62],
+  [-15, 0, -84], [-20, 0, -99], [19, 0, -104], [14, 0, -90], [-4, 0, -92], [-12, f2, -102], [-20, f2, -90], [15, f2, -92.6], [0, f2, -82.5],
+  [0, f3, -100], [-15, f3, -90], [17, f3, -92], [22, 32, -72], [-41, -0.9, -80], [41, -0.9, -60], [0, -0.9, -117],
+  [-40, 0, -25], [40, 0, -24], [-55, 0, -90], [55, 0, -90], [-50, 0, -140], [30, 0, -160], [-20, 0, -130], [55, 0, -130],
+];
+function spawnCrown(g) {
+  const used = new Set(pl.crownMs.map(c => c.i)); let i, n = 0;
+  do i = Math.floor(Math.random() * CROWN_SPOTS.length); while (used.has(i) && ++n < 50);
+  const [x, y, z] = CROWN_SPOTS[i], big = Math.random() < 0.12, s = big ? 1.5 : 1;
+  const c = group(g, x, y + 0.9, z); c.userData.dynamic = true;
+  box(c, 0.6 * s, 0.22 * s, 0.6 * s, GOLD, 0, 0, 0, { shadow: false });
+  for (const [dx, dz] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) box(c, 0.12 * s, 0.25 * s, 0.12 * s, GOLD, dx * s, 0.2 * s, dz * s, { shadow: false });
+  box(c, 0.15 * s, 0.15 * s, 0.05, big ? 0x3fa7ff : 0xff3a6a, 0, 0, 0.31 * s, { shadow: false });
+  pl.crownMs.push({ i, x, y, z, m: c, n: big ? 3 : 1 });
 }
 const solid0 = (g, w, h, d, c, x, y, z) => { box(g, w, h, d, c, x, y + h / 2, z); addCollider({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2 }); };
 function npc(g, at, face, look, wear, name) {
@@ -224,24 +245,24 @@ function shopMenu(id, hero, save, ctx) {
   const busy = () => { if (ctx.carrying || pie.mesh) { SFX.nope(); toast('🙌 Руки заняты<small>сначала донеси то, что несёшь</small>'); return true; } return false; };
   const items = {
     eggs: [
-      ['🥚 Легендарное яйцо', 40, () => ctx.egg(4, null)],                  // индексы — как в RARITY (pets.js): 4 легендарное, 5 мифическое, 6 небесное
-      ['🥚 Мифическое яйцо', 120, () => ctx.egg(5, null)],
-      ['🥚 Небесное яйцо', 300, () => ctx.egg(6, null)],
-      ['🌈 Радужное мифическое яйцо', 600, () => ctx.egg(5, 'rainbow')],
-      ['✨ Золотое мифическое: золотой питомец в 5 раз чаще', 200, () => ctx.egg(5, 'gold')],
-      ['🔵 Пятнистое мифическое: большой питомец в 3 раза чаще', 180, () => ctx.egg(5, 'spots')],
-      ['⚡ Быстрое небесное: вылупится в 2,5 раза быстрее', 380, () => ctx.egg(6, 'quick')],
+      ['🥚 Легендарное яйцо', 15, () => ctx.egg(4, null)],                  // индексы — как в RARITY (pets.js): 4 легендарное, 5 мифическое, 6 небесное
+      ['🥚 Мифическое яйцо', 45, () => ctx.egg(5, null)],
+      ['🥚 Небесное яйцо', 120, () => ctx.egg(6, null)],
+      ['🌈 Радужное мифическое яйцо', 250, () => ctx.egg(5, 'rainbow')],
+      ['✨ Золотое мифическое: золотой питомец в 5 раз чаще', 80, () => ctx.egg(5, 'gold')],
+      ['🔵 Пятнистое мифическое: большой питомец в 3 раза чаще', 70, () => ctx.egg(5, 'spots')],
+      ['⚡ Быстрое небесное: вылупится в 2,5 раза быстрее', 150, () => ctx.egg(6, 'quick')],
     ],
     bakery: [
-      ['🥧 Пирог для дракончика Огонька', 2, () => { if (busy()) return false; placePie(hero); toast(PIE_ROUTE); }],
-      ['🍪 Пряник-попрыгунчик: прыжок выше 1 минуту', 5, () => { hero.jumpT = 60; toast('🍪 Хрум! Прыгаешь выше целую минуту'); }],
-      ['🥐 Булочка-скороход: бегаешь быстрее 1 минуту', 5, () => { hero.boostT = 60; toast('🥐 Ам! Бегаешь быстрее целую минуту'); }],
+      ['🥧 Пирог для дракончика Огонька', 1, () => { if (busy()) return false; placePie(hero); toast(PIE_ROUTE); }],
+      ['🍪 Пряник-попрыгунчик: прыжок выше 1 минуту', 2, () => { hero.jumpT = 60; toast('🍪 Хрум! Прыгаешь выше целую минуту'); }],
+      ['🥐 Булочка-скороход: бегаешь быстрее 1 минуту', 2, () => { hero.boostT = 60; toast('🥐 Ам! Бегаешь быстрее целую минуту'); }],
     ],
     potions: [
-      ['🧪 Зелье суперпрыжка (1 минута)', 10, () => { hero.potionT = 60; puff('✨', hero.pos.clone().setY(hero.pos.y + 3), { size: 1.4 }); toast('🧪 Буль-буль! Суперпрыжок на минуту<small>попробуй запрыгнуть на стену замка!</small>'); }],
-      ['🎆 Волшебный салют над замком', 5, () => { ctx.fireworks(); toast('🎆 Бабах! Салют в честь тебя!'); }],
-      ['⚡ Зелье скорости (1 минута)', 8, () => { hero.boostT = 60; toast('⚡ Вжух! Бегаешь быстрее целую минуту'); }],
-      ['🎆 Салют-хлопушки ×3 — запускай где угодно (кнопка 🎆)', 6, () => { ctx.gear('fwork', 3); toast('🎆 Три хлопушки в рюкзаке!<small>жми 🎆 — и над тобой салют</small>'); }],
+      ['🧪 Зелье суперпрыжка (1 минута)', 4, () => { hero.potionT = 60; puff('✨', hero.pos.clone().setY(hero.pos.y + 3), { size: 1.4 }); toast('🧪 Буль-буль! Суперпрыжок на минуту<small>попробуй запрыгнуть на стену замка!</small>'); }],
+      ['🎆 Волшебный салют над замком', 2, () => { ctx.fireworks(); toast('🎆 Бабах! Салют в честь тебя!'); }],
+      ['⚡ Зелье скорости (1 минута)', 3, () => { hero.boostT = 60; toast('⚡ Вжух! Бегаешь быстрее целую минуту'); }],
+      ['🎆 Салют-хлопушки ×3 — запускай где угодно (кнопка 🎆)', 3, () => { ctx.gear('fwork', 3); toast('🎆 Три хлопушки в рюкзаке!<small>жми 🎆 — и над тобой салют</small>'); }],
       ...Object.entries(TRAILS).map(([k, T0]) => own('trail', k, T0, `✨ ${T0.icon} ${T0.name} — след за тобой, когда бежишь`)),
     ],
     stable: [
@@ -430,6 +451,15 @@ export function updatePlay(dt, hero, save, ev) {
   // во дворце камера ближе: комнаты 6 м высотой, на 10 м она упиралась в стены и пряталась у героя в лице
   const inPal = p.x > PAL.x0 && p.x < PAL.x1 && p.z > PAL.z0 && p.z < PAL.z1 && p.y < PAL.roof;
   hero.camMax = inPal && !hero.climb?.dragonRide ? 6 : undefined;
+  // 👑 монетки-короны: крутятся; подобрал — +1 (большая — +3); новые появляются сами
+  for (let i = pl.crownMs.length - 1; i >= 0; i--) {
+    const c = pl.crownMs[i]; c.m.rotation.y += dt * 2.5; c.m.position.y = c.y + 0.9 + Math.sin(pl.t * 3 + i) * 0.15;
+    if (near(p, c.x, c.z, 1.4) && Math.abs(p.y - c.y) < 2) {
+      c.m.parent?.remove(c.m); pl.crownMs.splice(i, 1); addCrowns(save, c.n); ev.save = true; ev.sfx.push('collect');
+      puff(c.n > 1 ? '👑✨' : '👑', p.clone().setY(p.y + 3), { size: c.n > 1 ? 1.3 : 0.9, rise: 1.2 });
+    }
+  }
+  if (pl.crownMs.length < 8 && (pl.crownT += dt) > 15) { pl.crownT = 0; spawnCrown(pl.g); }
   // ключи: крутятся, подобрал — +1
   for (let i = pl.keys.length - 1; i >= 0; i--) {
     const k = pl.keys[i]; k.m.rotation.y += dt * 2; k.m.position.y = k.y + 0.9 + Math.sin(pl.t * 2 + i) * 0.15;
@@ -488,7 +518,7 @@ export function updatePlay(dt, hero, save, ev) {
     if (!hero.climb?.joust) {
       const n = J.n; pl.joust = null; pl.horse.position.set(LISTS.x, 0, LISTS.z0 + 2);
       for (const r of pl.rings) { r.g.visible = !r.taken; r.g.position.set(LISTS.ringX, 3, r.z); r.taken = false; r.g.visible = true; }
-      const best = Math.max(cs.joustBest || 0, n), rec = n > (cs.joustBest || 0); cs.joustBest = best; cs.jousts = (cs.jousts || 0) + 1; ev.save = true; refreshLabels(cs); const jc = n ? addCrownsDaily(save, 'joust', n * 2, 30) : 0;
+      const best = Math.max(cs.joustBest || 0, n), rec = n > (cs.joustBest || 0); cs.joustBest = best; cs.jousts = (cs.jousts || 0) + 1; ev.save = true; refreshLabels(cs); const jc = n ? addCrownsDaily(save, 'joust', n * 2, 60) : 0;
       ev.sfx.push(n === 3 ? 'fanfare' : 'tap');
       ev.says.push(n === 3 ? `🏆 Три кольца из трёх! Настоящий рыцарь!${jc ? ` +${jc} 👑` : ''}` : `🏇 Колец: ${n} из 3${jc ? ` · +${jc} 👑` : ''}${rec ? ' — новый рекорд!' : ''}<small>жми прыжок, когда кольцо совсем рядом</small>`);
       if (n === 3) confetti(p.clone().setY(p.y + 2), 60);
@@ -503,7 +533,7 @@ export function updatePlay(dt, hero, save, ev) {
     if (A.t >= 1) {
       pl.arrow = null; pl.cool = 0.6;
       const hit = pl.targets.find(t => Math.abs(t.g.position.x - RANGE.x) < 0.75 && t.spin <= 0);
-      if (hit) { hit.spin = 0.7; cs.hits = (cs.hits || 0) + 1; addCrownsDaily(save, 'archery', 1, 20); ev.save = true; ev.sfx.push('star'); puff('🎯', hit.g.position.clone().setZ(hit.g.position.z + 0.5), { size: 1.2 }); refreshLabels(cs); if (cs.hits === 10) ev.says.push('🏹 Десять попаданий! Меткий глаз!'); }
+      if (hit) { hit.spin = 0.7; cs.hits = (cs.hits || 0) + 1; addCrownsDaily(save, 'archery', 1, 50); ev.save = true; ev.sfx.push('star'); puff('🎯', hit.g.position.clone().setZ(hit.g.position.z + 0.5), { size: 1.2 }); refreshLabels(cs); if (cs.hits === 10) ev.says.push('🏹 Десять попаданий! Меткий глаз!'); }
       else { ev.sfx.push('tap'); puff('💨', V3(RANGE.x, 2, RANGE.tz + 0.4), { size: 0.8 }); }
       pl.arrowM.position.y = -10;
     }

@@ -11,21 +11,21 @@ import { buildBeast, buildBird, buildDino } from './animals.js';
 import { castleSave } from './castlecore.js';
 
 export const MOUNTS = {
-  pony: { icon: '🐴', name: 'Пони Ветерок', price: 150, speed: 1.45, jump: 1, what: 'скачешь в полтора раза быстрее' },
-  unicorn: { icon: '🦄', name: 'Единорог Радуга', price: 400, speed: 1.7, jump: 1.3, what: 'скачешь ещё быстрее и прыгаешь выше' },
+  pony: { icon: '🐴', name: 'Пони Ветерок', price: 50, speed: 1.45, jump: 1, what: 'скачешь в полтора раза быстрее' },
+  unicorn: { icon: '🦄', name: 'Единорог Радуга', price: 150, speed: 1.7, jump: 1.3, what: 'скачешь ещё быстрее и прыгаешь выше' },
 };
 export const BUDDIES = {
-  fairy: { icon: '🧚', name: 'Фея Искорка', price: 120, fx: '✨' },
-  owl: { icon: '🦉', name: 'Совёнок Ух', price: 100, fx: '💤' },
-  drake: { icon: '🐲', name: 'Мини-дракончик Чих', price: 250, fx: '🔥' },
-  bee: { icon: '🐝', name: 'Пчёлка Жужа', price: 60, fx: '🌼' },
+  fairy: { icon: '🧚', name: 'Фея Искорка', price: 40, fx: '✨' },
+  owl: { icon: '🦉', name: 'Совёнок Ух', price: 35, fx: '💤' },
+  drake: { icon: '🐲', name: 'Мини-дракончик Чих', price: 90, fx: '🔥' },
+  bee: { icon: '🐝', name: 'Пчёлка Жужа', price: 20, fx: '🌼' },
 };
 export const TRAILS = {
-  stars: { icon: '⭐', name: 'Звёздная пыльца', price: 30, fx: ['⭐', '✨'] },
-  hearts: { icon: '💖', name: 'Пыльца-сердечки', price: 30, fx: ['💖', '💕'] },
-  fire: { icon: '🔥', name: 'Огненные следы', price: 40, fx: ['🔥'] },
-  snow: { icon: '❄️', name: 'Снежная пыльца', price: 30, fx: ['❄️'] },
-  rainbow: { icon: '🌈', name: 'Радужная пыльца', price: 60, fx: ['❤️', '🧡', '💛', '💚', '💙', '💜'] },
+  stars: { icon: '⭐', name: 'Звёздная пыльца', price: 10, fx: ['⭐', '✨'] },
+  hearts: { icon: '💖', name: 'Пыльца-сердечки', price: 10, fx: ['💖', '💕'] },
+  fire: { icon: '🔥', name: 'Огненные следы', price: 15, fx: ['🔥'] },
+  snow: { icon: '❄️', name: 'Снежная пыльца', price: 10, fx: ['❄️'] },
+  rainbow: { icon: '🌈', name: 'Радужная пыльца', price: 25, fx: ['❤️', '🧡', '💛', '💚', '💙', '💜'] },
 };
 const MOUNT_OK = ['base', 'forest', 'autumn', 'winter', 'desert', 'ice'];   // на улице; в доме, школе, бункере и на Дорожке — пешком
 

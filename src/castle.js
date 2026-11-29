@@ -15,7 +15,7 @@ import { addButterfly, addCritter } from './fun.js';
 import { water } from './terrain.js';
 import { createLampPost } from './daynight.js';
 import { defineNests } from './eggs.js';
-import { CASTLE, PAL, STAIRS, ROOMS, SHOPS, FAIR_Z, W, M, TW, L, IN, YARD, STONE, STONE2, DARK, ROOF_R, ROOF_B, GOLD, RED, GRASS, castleSave, label, seeded, sign } from './castlecore.js';
+import { CASTLE, PAL, STAIRS, ROOMS, SHOPS, FAIR_Z, W, M, TW, L, IN, YARD, STONE, STONE2, DARK, ROOF_R, ROOF_B, GOLD, RED, GRASS, castleSave, label, seeded, sign, addCrowns } from './castlecore.js';
 import { buildPlay, playItems, playUse, updatePlay, playIdle, PLAY_BUSY, hintText } from './castleplay.js';
 import { buildFolk, folkItems, folkUse, updateFolk } from './castlefolk.js';
 
@@ -535,6 +535,7 @@ export function updateCastle(dt, hero, save) {
   st.wet = wet;
   const inYard = p.x > YARD.x0 && p.x < YARD.x1 && p.z > YARD.z0 && p.z < YARD.z1;
   if (inYard && !cs.visited) { cs.visited = true; ev.save = true; ev.welcome = true; }
+  if (inYard && !cs.giftCrowns) { cs.giftCrowns = true; addCrowns(save, 30); ev.save = true; (ev.says = ev.says || []).push('👑 Подарок от короля: 30 королевских корон!<small>трать на ярмарке у дороги к замку: одежда, зверюшки, яйца</small>'); }
   updatePlay(dt, hero, save, ev);
   updateFolk(dt, hero, save, ev);
   return ev;
