@@ -44,6 +44,7 @@ import { setWho as setCoveWho, COVE } from './covecore.js';
 import { buildCastle, updateCastle, castleItems, castleUse, castleIdle } from './castle.js';
 import { crowns as castleCrowns, addCrowns, YARD as CASTLE_YARD, W as CASTLE_WALL } from './castlecore.js';
 import { inSecret } from './castlesecrets.js';
+import { dungeonMapTap } from './castledungeon.js';
 import { gearItems, gearUse, updateGear, gearSpeed, gearJump } from './royalgear.js';
 import { panel } from './furniture.js';
 import { net, qrHost, qrAccept, duoOff } from './net.js';
@@ -91,7 +92,7 @@ export function initGame(h, camera) {
   setIncSlots(save.incSlots);
   rebuildPen(save.pets, save.penCap);
   if (!save.notes) save.notes = []; bindNotes(save.notes, persist);
-  document.getElementById('mapBtn').onclick = () => { SFX.tap(); const d = duoAt(); openMap({ loc: level.id, hero: { x: hero.pos.x, z: hero.pos.z, face: hero.face }, save, duo: d && { ...d, loc: duoWhere(), name: profile === 'mama' ? 'Мотя' : 'Мама' } }); };
+  document.getElementById('mapBtn').onclick = () => { SFX.tap(); if (dungeonMapTap()) return; const d = duoAt(); openMap({ loc: level.id, hero: { x: hero.pos.x, z: hero.pos.z, face: hero.face }, save, duo: d && { ...d, loc: duoWhere(), name: profile === 'mama' ? 'Мотя' : 'Мама' } }); };
   // маме: держать 🔔 3 секунды — записки Василия с нуля (для проверки)
   if (profile === 'mama') onBellHold(() => {
     if (!confirm('Сбросить записки Василия и начать с первой?')) return;

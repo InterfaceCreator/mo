@@ -1,6 +1,6 @@
 // Подземелье старого короля ⛏️ — большое, под всем замком (пол на y = −10, 12×12 залов-клеток по 7 м).
 // Вход — люк-погреб на кухне дворца. Внизу темно: светло только вокруг героя (фонарь) и у факелов на стенах.
-// Карта в углу экрана рисуется сама, где прошёл; рычаги 🔧 и сокровищница 👑 на ней видны сразу (гном дал карту).
+// Карта (вместо кнопки 🗺️, нажми — крупно) рисуется сама, где прошёл; рычаги 🔧 и сокровищница 👑 на ней видны сразу (гном дал карту).
 //   🔧 3 рычага: в Грибной пещере (на уступе — допрыгни с гриба-батута), на острове Подземного озера (по камням),
 //      в Зале падающих подушек (подушки падают с потолка — красный круг: сейчас упадёт!);
 //   все 3 — поднимается решётка Сокровищницы старого короля: там спит дракончик Соня 🐉💤 (первый раз — Соня твой);
@@ -223,13 +223,13 @@ export function dungeonUse(act, hero, save, ctx) {
     if (ctx.carrying) { SFX.nope(); toast('🥚 С яйцом в подземелье нельзя<small>сначала отнеси яйцо домой</small>'); return; }
     const [hx, hz] = mid(RM.hall); warp(hero, hx, DY + 0.1, hz + 1, Math.PI);   // лицом на север: камера сзади, лестница не загораживает SFX.whoosh(); puff('💨', V3(HATCH.x, 1, HATCH.z), { size: 1.4 });
     const first = !d.been; d.been = true; ctx.persist();
-    toast(first ? '🕳️ Скри-и-ип… Ты спустился в подземелье старого короля!<small>поговори с гномом 💬 — он всё расскажет · карта — в углу экрана</small>' : '🕳️ Подземелье старого короля<small>рычагов опущено: ' + LEVERS.filter(k => d.levers[k]).length + ' из 3</small>');
+    toast(first ? '🕳️ Скри-и-ип… Ты спустился в подземелье старого короля!<small>поговори с гномом 💬 — он всё расскажет · карта — на кнопке 🗺️, нажми — будет крупно</small>' : '🕳️ Подземелье старого короля<small>рычагов опущено: ' + LEVERS.filter(k => d.levers[k]).length + ' из 3</small>');
     return;
   }
   if (act === 'out') { warp(hero, HATCH.x + 1.6, 0.1, HATCH.z, Math.PI / 2); SFX.whoosh(); toast('🪜 Наверх — снова на кухне!'); return; }
   if (act === 'gnome') {
     const n = LEVERS.filter(k => d.levers[k]).length;
-    const what = n < 3 ? `Хочешь в сокровищницу старого короля? Её закрывает решётка. Найди и опусти <b>3 рычага</b> 🔧 — они отмечены на карте в углу экрана:<br>🍄 в Грибной пещере — на уступе (прыгни на большой гриб!)<br>🌊 на острове Подземного озера — по камушкам<br>🪶 в Зале падающих подушек — красный круг на полу: туда сейчас упадёт подушка!<br><br>Опущено рычагов: <b>${n} из 3</b>`
+    const what = n < 3 ? `Хочешь в сокровищницу старого короля? Её закрывает решётка. Найди и опусти <b>3 рычага</b> 🔧 — они отмечены на карте (кнопка 🗺️ — нажми, и карта станет большой):<br>🍄 в Грибной пещере — на уступе (прыгни на большой гриб!)<br>🌊 на острове Подземного озера — по камушкам<br>🪶 в Зале падающих подушек — красный круг на полу: туда сейчас упадёт подушка!<br><br>Опущено рычагов: <b>${n} из 3</b>`
       : 'Решётка поднята! Беги в сокровищницу — там спит дракончик Соня. Тсс!';
     ctx.talk('⛏️ Гном Бородач', `${pick(GNOME_SAY)}<br><br>${what}<br><br><small>💰 сундучки в тупиках каждый день снова полные · 💦 брызгалки — мокро, но не больно</small>`, [['👍 Понятно!', null]]);
     return;
@@ -264,33 +264,45 @@ export function dungeonUse(act, hero, save, ctx) {
   if (act === 'sonya') { SFX.yawn?.(); puff('💤', V3(dg.dragon.x, DY + 3.5, dg.dragon.z), { size: 1.4, rise: 1.2 }); toast(`🐉 ${pick(['Хр-р-р… пш-ш-ш…', 'Соня: «Ещё пять минуточек…»', 'Соня чмокает во сне — ей снятся пироги 🥧', 'Хр-р… Соня перевернулась на другой бок'])}`); }
 }
 
-// ---------- карта в углу экрана ----------
+// ---------- карта: в подземелье она вместо кнопки 🗺️ (участок вокруг героя); нажал — вся карта крупно ----------
+const MAPPX = 2 * (N * 15 + 8);                                         // размер холста (рисуем в нём всё подземелье)
+let mapBig = false;
 function mapEl(on) {
   let el = document.getElementById('dunMap');
-  if (!el && !on) return null;
-  if (!el) { el = document.createElement('canvas'); el.id = 'dunMap'; el.width = el.height = 2 * (N * 15 + 8); el.style.cssText = `position:fixed;top:64px;left:74px;width:${N * 15 + 8}px;height:${N * 15 + 8}px;z-index:50;border-radius:12px;pointer-events:none;display:none;box-shadow:0 2px 8px #0008`; document.body.appendChild(el); }
-  el.style.display = on ? 'block' : 'none';
+  const btn = document.getElementById('mapBtn');
+  if (!on) { if (el) el.style.display = 'none'; mapBig = false; if (btn && btn.dataset.dun) { btn.textContent = btn.dataset.dun; delete btn.dataset.dun; } return null; }
+  if (!el) { el = document.createElement('canvas'); el.id = 'dunMap'; el.width = el.height = MAPPX; el.style.cssText = 'position:fixed;z-index:60;display:none;box-sizing:border-box'; el.onclick = () => { mapBig = false; }; document.body.appendChild(el); }
+  if (btn && !btn.dataset.dun) { btn.dataset.dun = btn.textContent; btn.textContent = ''; }   // эмодзи на кнопке прячем — там теперь живая карта
+  el.style.display = 'block';
+  if (mapBig) Object.assign(el.style, { left: '50%', top: '50%', width: 'min(88vw,80vh,440px)', height: 'min(88vw,80vh,440px)', transform: 'translate(-50%,-50%)', borderRadius: '18px', border: '4px solid #fff', pointerEvents: 'auto', boxShadow: '0 4px 20px #000a' });
+  else if (btn) { const r = btn.getBoundingClientRect(); Object.assign(el.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', transform: 'none', borderRadius: getComputedStyle(btn).borderRadius, border: '4px solid #fff', pointerEvents: 'none', boxShadow: 'none' }); }
   return el;
 }
+// кнопка 🗺️ в подземелье (game.js): раскрыть / свернуть карту подземелья вместо карты мира
+export function dungeonMapTap() { if (!dg?.inside) return false; mapBig = !mapBig; return true; }
 function drawMap(hero, d) {
   const el = mapEl(true), c = el.getContext('2d'), s = 30, o = 8, W = dg.W, seen = (i, j) => dg.seen[i * N + j] === '1';
-  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgba(20,16,30,.85)'; c.fillRect(0, 0, el.width, el.height);
+  const hx = o + (hero.pos.x - DN.x0) / C * s, hy = o + (N - (DN.z0 - hero.pos.z) / C) * s;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = 'rgb(20,16,30)'; c.fillRect(0, 0, MAPPX, MAPPX);
+  const k = mapBig ? 1 : MAPPX / (5 * s);                                 // маленькая — 5×5 клеток вокруг героя
+  if (!mapBig) c.setTransform(k, 0, 0, k, MAPPX / 2 - hx * k, MAPPX / 2 - hy * k);
   const X = i => o + i * s, Y = j => o + (N - 1 - j) * s;
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (seen(i, j)) { const r = roomOfCell(i, j); c.fillStyle = r === 'vault' ? '#7a6a2a' : r ? '#5a5a7a' : '#8a8494'; c.fillRect(X(i), Y(j), s, s); }
-  for (const k of [...LEVERS, 'vault']) { const R0 = RM[k]; c.strokeStyle = k === 'vault' ? '#ffd23f' : d.levers[k] ? '#5fd84a' : '#ff9a3a'; c.lineWidth = 3; c.setLineDash([6, 5]); c.strokeRect(X(R0.i0) + 3, Y(R0.j1) + 3, 2 * s - 6, 2 * s - 6); }   // цели видно сразу
+  for (const q of [...LEVERS, 'vault']) { const R0 = RM[q]; c.strokeStyle = q === 'vault' ? '#ffd23f' : d.levers[q] ? '#5fd84a' : '#ff9a3a'; c.lineWidth = 3; c.setLineDash([6, 5]); c.strokeRect(X(R0.i0) + 3, Y(R0.j1) + 3, 2 * s - 6, 2 * s - 6); }   // цели видно сразу
   c.setLineDash([]);
-  c.strokeStyle = '#f4ecd8'; c.lineWidth = 3; c.beginPath();
+  c.strokeStyle = '#f4ecd8'; c.lineWidth = mapBig ? 3 : 2; c.beginPath();
   for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) if (W.V[i][j] && (seen(Math.min(i, N - 1), j) || (i > 0 && seen(i - 1, j)))) { c.moveTo(X(i), Y(j)); c.lineTo(X(i), Y(j) + s); }
   for (let i = 0; i < N; i++) for (let j = 0; j <= N; j++) if (W.Hz[i][j] && (seen(i, Math.min(j, N - 1)) || (j > 0 && seen(i, j - 1)))) { c.moveTo(X(i), Y(j) + s); c.lineTo(X(i) + s, Y(j) + s); }
   c.stroke();
-  c.font = '40px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = (mapBig ? 40 : 30) + 'px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const icon = (R, e) => { c.fillText(e, X(R.i0) + s, Y(R.j1) + s); };
-  for (const k of LEVERS) icon(RM[k], d.levers[k] ? '✅' : '🔧');
+  for (const q of LEVERS) icon(RM[q], d.levers[q] ? '✅' : '🔧');
   icon(RM.vault, '👑'); icon(RM.hall, '🪜');
-  c.font = '24px sans-serif'; for (const ch of dg.chests) if (!ch.got && seen(ch.i, ch.j)) c.fillText('💰', X(ch.i) + s / 2, Y(ch.j) + s / 2);
-  const hx = o + (hero.pos.x - DN.x0) / C * s, hy = o + (N - (DN.z0 - hero.pos.z) / C) * s;
-  c.fillStyle = '#ff3b3b'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(hx, hy, 8, 0, Math.PI * 2); c.fill(); c.stroke();
-  c.beginPath(); c.moveTo(hx + Math.sin(hero.face) * 14, hy - Math.cos(hero.face) * 14); c.lineTo(hx + Math.sin(hero.face + 2.5) * 8, hy - Math.cos(hero.face + 2.5) * 8); c.lineTo(hx + Math.sin(hero.face - 2.5) * 8, hy - Math.cos(hero.face - 2.5) * 8); c.fill();
+  c.font = (mapBig ? 24 : 16) + 'px sans-serif'; for (const ch of dg.chests) if (!ch.got && seen(ch.i, ch.j)) c.fillText('💰', X(ch.i) + s / 2, Y(ch.j) + s / 2);
+  const R = mapBig ? 8 : 6;
+  c.fillStyle = '#ff3b3b'; c.strokeStyle = '#fff'; c.lineWidth = mapBig ? 3 : 2; c.beginPath(); c.arc(hx, hy, R, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(hx + Math.sin(hero.face) * R * 1.8, hy - Math.cos(hero.face) * R * 1.8); c.lineTo(hx + Math.sin(hero.face + 2.5) * R, hy - Math.cos(hero.face + 2.5) * R); c.lineTo(hx + Math.sin(hero.face - 2.5) * R, hy - Math.cos(hero.face - 2.5) * R); c.fill();
+  if (mapBig) { c.setTransform(1, 0, 0, 1, 0, 0); c.font = '22px sans-serif'; c.fillStyle = '#ffffffaa'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('нажми — закрыть', MAPPX - 10, MAPPX - 4); }
 }
 
 // ================= раз в кадр =================
