@@ -2,12 +2,12 @@
 //   🚁 Вертолёт: держишь прыжок — вверх, отпустил — висит на месте, джойстик — куда лететь, 🛬 — сам мягко садится.
 //   📦 Почта друзьям: над площадкой посылка сама прицепляется снизу; стрелка ведёт к другу; над кругом — кнопка 📦,
 //      и посылка спускается на маленьком парашюте прямо в круг. Спешить некуда, промахнуться нельзя.
-//   🪂 Парашют: с высоты — прыжок под радужным куполом. Он раскрывается сразу; по дороге можно собрать звёздочки.
+//   🪂 Парашют: с высоты — прыжок под бело-сине-красным куполом. Он раскрывается сразу; по дороге можно собрать звёздочки.
 //      Вертолёт тем временем сам улетает домой на площадку.
 import { T, group, scene, box, mat, damp, dampAngle, angleDiff } from './engine.js';
 import { addCollider, removeColliders, onLevelReset } from './world.js';
 import { makeLabel, puff, confetti } from './fx.js';
-import { HELI, TARGET, RAINBOW, armySave, star, near, floorAt, stepOut, pushWide, V3 } from './armycore.js';
+import { HELI, TARGET, RAINBOW, RUS, tricolor, armySave, star, near, floorAt, stepOut, pushWide, V3 } from './armycore.js';
 import { squadCheer } from './armysquad.js';
 import { TANK_COLORS } from './armyplay.js';
 
@@ -22,12 +22,13 @@ export function makeHeli(parent, color) {
   own(box(g, 2.3, 1.1, 3.4, color, 0, 1.25, 0)); own(box(g, 1.9, 0.9, 1, color, 0, 1.15, 2.05)); own(box(g, 2.4, 0.2, 3.5, color, 0, 0.8, 0), D);
   for (const s of [-1, 1]) { own(box(g, 0.2, 0.5, 2.6, color, s * 1.08, 1.95, -0.1), D); box(g, 0.05, 0.5, 0.5, 0xffffff, s * 1.17, 1.35, -0.2, { shadow: false }).rotation.x = 0.785; }
   const glass = box(g, 1.9, 0.75, 0.1, 0x9fe8ff, 0, 2.05, 1.45); glass.rotation.x = -0.35;
-  for (const s of [-1, 1]) { box(g, 0.42, 0.42, 0.08, 0xffffff, s * 0.48, 1.32, 2.56, { shadow: false }); box(g, 0.22, 0.24, 0.06, 0x2b2b33, s * 0.46, 1.3, 2.61, { shadow: false }); box(g, 0.1, 0.12, 0.06, 0xff8ab8, s * 0.3, 0.98, 2.56, { shadow: false }); }   // глазки
-  box(g, 0.56, 0.1, 0.06, 0xff8ab8, 0, 0.92, 2.56, { shadow: false });                                                                                             // улыбка
+  for (const s of [-1, 1]) { box(g, 0.42, 0.42, 0.08, 0xffffff, s * 0.48, 1.32, 2.56, { shadow: false }); box(g, 0.22, 0.24, 0.06, 0x2b2b33, s * 0.46, 1.3, 2.61, { shadow: false }); box(g, 0.1, 0.12, 0.06, 0xd8261a, s * 0.3, 0.98, 2.56, { shadow: false }); }   // глазки
+  box(g, 0.56, 0.1, 0.06, 0xd8261a, 0, 0.92, 2.56, { shadow: false });                                                                                             // улыбка
   own(box(g, 0.62, 0.62, 3.4, color, 0, 1.55, -3.2)); own(box(g, 0.2, 1.5, 0.9, color, 0, 2.3, -4.7), D); box(g, 1.7, 0.12, 0.6, 0xffd23f, 0, 1.6, -4.4);
   for (const s of [-1, 1]) { const p = box(g, 0.14, 3.3, 0.14, 0x4a4f58, s * 1.08, 3.55, -0.5); p.rotation.z = s * 0.03; } box(g, 2.3, 0.18, 0.5, 0x4a4f58, 0, 5.2, -0.5); box(g, 0.3, 0.5, 0.3, 0x33363c, 0, 5.45, -0.3);
   const rot = group(g, 0, 5.72, -0.3); for (let i = 0; i < 2; i++) { const b = group(rot); b.rotation.y = i * Math.PI / 2; box(b, 8, 0.07, 0.4, 0x4a4f58); for (const s of [-1, 1]) box(b, 0.8, 0.08, 0.42, 0xffd23f, s * 3.7, 0, 0, { shadow: false }); }
   const disc = new T.Mesh(new T.CircleGeometry(4.1, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.05; rot.add(disc);
+  for (const s of [-1, 1]) tricolor(g, s * 0.115, 2.55, -4.7, 0.86, 0.72, true, 0.04);                        // флаг на хвосте
   const tail = group(g, 0.24, 2.7, -4.8); for (let i = 0; i < 2; i++) box(tail, 0.06, i ? 0.2 : 1.5, i ? 1.5 : 0.2, 0xe8ecf0, 0, 0, 0, { shadow: false });
   const set = c => { M.color.setHex(c); D.color.setHex(c).multiplyScalar(0.78); }; set(color);
   return { g, rot, disc, tail, spin: 0, setColor: set };
@@ -62,9 +63,9 @@ export const heliLook = hero => hero.heli && hl ? { c: +hl.M.g.userData.c || 0, 
 
 // ================= 🪂 парашют =================
 export function makeChute(root) {
-  const g = group(root), N = 7; g.userData.dynamic = true;
-  for (let i = 0; i < N; i++) {                                         // радужный купол-арка
-    const a = (i - (N - 1) / 2) * 0.32, b = box(g, 1.22, 0.24, 2.7, RAINBOW[i], Math.sin(a) * 3.6, 3.2 + Math.cos(a) * 3.6, 0); b.rotation.z = -a;
+  const g = group(root), N = 9; g.userData.dynamic = true;
+  for (let i = 0; i < N; i++) {                                         // купол-арка: белый, синий, красный
+    const a = (i - (N - 1) / 2) * 0.26, b = box(g, 1.02, 0.24, 2.7, RUS[2 - Math.floor(i / 3)], Math.sin(a) * 3.6, 3.2 + Math.cos(a) * 3.6, 0); b.rotation.z = -a;
     if (i % 2 === 0) for (const z of [-1, 1]) { const x1 = Math.sin(a) * 3.5, y1 = 3.1 + Math.cos(a) * 3.5, x0 = Math.sign(a) * 0.35, y0 = 2.6, L = Math.hypot(x1 - x0, y1 - y0, z), c = box(g, 0.04, L, 0.04, 0xffffff, (x0 + x1) / 2, (y0 + y1) / 2, z / 2, { shadow: false }); c.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(x1 - x0, y1 - y0, z).normalize()); }
   }
   return g;

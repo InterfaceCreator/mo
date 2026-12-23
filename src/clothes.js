@@ -428,6 +428,7 @@ function suit(P, m, c, ownCape, o) {
     else { box(H, 0.74, 0.68, 0.7, c.mask, 0, 0, 0); if (!c.skin) m.hair.visible = false; }
   }
   const eyesW = (w, h, r, col = WHITE) => { for (const sx of [-1, 1]) { flat(H, w + 0.05, h + 0.05, sx * 0.15, 0.06, F, BLACK, sx * r); flat(H, w, h, sx * 0.15, 0.06, F + 0.005, col, sx * r); } };
+  if (c.army && c.look !== 'bush') for (const [arm, sx] of [[P.armL, -1], [P.armR, 1]]) [0xffffff, 0x1c4fc4, 0xd8261a].forEach((q, i) => box(arm, 0.04, 0.09, 0.34, q, sx * (AW / 2 + 0.035), -0.16 - i * 0.09, 0, { shadow: false }));   // нашивка-триколор на рукавах
   switch (c.look) {
     // 🪖 Лагерь юных солдат
     case 'army': case 'sergeant': {

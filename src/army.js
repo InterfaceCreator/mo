@@ -12,7 +12,7 @@ import { relief, noise, flatMask, grassColor } from './relief.js';
 import { bunkerData } from './bunker.js';
 import { animateHero } from './hero.js';
 import { ARMY, PLAZA, FLAG, CHIEF, STORE, HANGAR, KITCHEN, BARRACKS, HELI, TARGET, GROVE, WATER, TUNNEL, GARAGE_SPAWN, FIELD, COURSE, RANKS, TASKS,
-  armySave, canPromote, star, starChip, label, sign, near, inArmy, seeded, floorAt, V3, GREEN, GREEN2, OLIVE, SAND, WOOD, STEEL, RAINBOW } from './armycore.js';
+  armySave, canPromote, star, starChip, label, sign, near, inArmy, seeded, floorAt, V3, GREEN, GREEN2, OLIVE, SAND, WOOD, STEEL, RAINBOW, RUS, tricolor } from './armycore.js';
 import { manModel, squadCommand, squadSize, squadMode, squadCheer, squadNear, updateSquad } from './armysquad.js';
 import { updateFly, heliIn, heliNear, heliAway, heliHome, heliLand, recolorHeli, canJump, chuteJump, canDrop, dropParcel } from './armyfly.js';
 import { buildPlatoon, updatePlatoon, startParade, paradeOn } from './armyplatoon.js';
@@ -46,7 +46,7 @@ export function buildArmy(g, save) {
   solid(g, 3.4, 0.5, 9, WOOD, -117, 0, 162, { studs: false }); box(g, 0.2, 1.1, 9, 0xc8262b, -118.5, 1.0, 162); for (const z of [158, 166]) box(g, 0.25, 1.3, 0.25, WOOD, -118.5, 1.1, z);
   box(g, 1.2, 0.3, 1.2, 0xe8e4dc, FLAG.x, 0.65, FLAG.z); box(g, 0.18, 10, 0.18, 0xe8ecf0, FLAG.x, 5.6, FLAG.z); const top = new T.Mesh(new T.SphereGeometry(0.22, 10, 8), mat(0xffd23f)); top.position.set(FLAG.x, 10.7, FLAG.z); g.add(top);
   const fl = group(g, FLAG.x, 1.7, FLAG.z); fl.userData.dynamic = true; st.flag = fl; st.flagP = [];
-  [0xffffff, 0x1c4fc4, 0xd8261a].forEach((c, r) => { for (let i = 0; i < 6; i++) { const p = box(fl, 0.52, 0.55, 0.06, c, 0.36 + i * 0.5, 0.55 - r * 0.55, 0, { shadow: false }); st.flagP.push({ p, i }); } });
+  RUS.forEach((c, r) => { for (let i = 0; i < 6; i++) { const p = box(fl, 0.52, 0.55, 0.06, c, 0.36 + i * 0.5, 0.55 - r * 0.55, 0, { shadow: false }); st.flagP.push({ p, i }); } });
   const done = armySave(save).got.flag; st.flagUp = done ? 1 : 0;
   const { g: cg, m: cm } = manModel({ skin: 0xf2c29a, hair: 0x8a8f96, hairHi: 0xa8aeb6, style: 'crop', beard: 0xd8dce2 }, { suit: 'a_sergeant', hat: 'a_cap' });
   g.add(cg); cg.position.set(CHIEF.x, 0, CHIEF.z); cg.rotation.y = Math.PI / 2; cg.scale.setScalar(1.12); st.chief = { g: cg, m: cm };
@@ -58,7 +58,7 @@ export function buildArmy(g, save) {
 }
 function gate(g, x, z, rot, text) {
   const q = group(g, x, 0, z); q.rotation.y = rot;
-  for (const s of [-1, 1]) { box(q, 0.8, 5, 0.8, GREEN2, s * 4, 2.5, 0); box(q, 0.86, 0.5, 0.86, 0xffd23f, s * 4, 4.6, 0); }
+  for (const s of [-1, 1]) { box(q, 0.8, 5, 0.8, GREEN2, s * 4, 2.5, 0); box(q, 0.86, 0.5, 0.86, 0xffd23f, s * 4, 4.6, 0); box(q, 0.1, 2.2, 0.1, 0xe8ecf0, s * 4, 6.1, 0); tricolor(q, s * 4 + s * 0.85, 6.65, 0, 1.6, 1.05); }   // флаги на столбах
   box(q, 9, 0.9, 0.5, GREEN, 0, 5.2, 0); label(x, 6.8, z, text, '#ffe14d', 7.4, 1.7);
   const c = Math.cos(rot), s = Math.sin(rot); for (const k of [-4, 4]) addCollider({ x0: x + k * c - 0.4, x1: x + k * c + 0.4, z0: z - k * s - 0.4, z1: z - k * s + 0.4, y0: 0, y1: 5 });
   const arm = group(q, -3.4, 1.1, 0.7); arm.userData.dynamic = true; for (let i = 0; i < 8; i++) box(arm, 0.82, 0.22, 0.16, i % 2 ? 0xffffff : 0xe2442a, 0.45 + i * 0.82, 0, 0, { shadow: false });
@@ -98,7 +98,7 @@ function kitchen(g) {
 function barracks(g) {
   const B = BARRACKS; hut(g, B.x0, B.x1, B.z0, B.z1, 3.8, OLIVE, GREEN, { open: 'w' }); label(B.x0, 6, (B.z0 + B.z1) / 2, '🏠 Казарма', '#ffffff', 4.4, 1.2);
   for (let i = 0; i < 4; i++) {                                         // двухъярусные кровати
-    const z = B.z0 + 2.6 + i * 4.6, x = B.x1 - 3; solid(g, 4, 0.7, 1.9, WOOD, x, 0, z, { studs: false }); box(g, 3.8, 0.25, 1.7, [0x3fa7ff, 0x4fd35f, 0xff9a1a, 0xff7ac8][i], x, 0.82, z); box(g, 0.9, 0.2, 1.4, 0xffffff, x + 1.4, 1.0, z);
+    const z = B.z0 + 2.6 + i * 4.6, x = B.x1 - 3; solid(g, 4, 0.7, 1.9, WOOD, x, 0, z, { studs: false }); box(g, 3.8, 0.25, 1.7, [0x3fa7ff, 0x4fd35f, 0xff9a1a, 0xe2442a][i], x, 0.82, z); box(g, 0.9, 0.2, 1.4, 0xffffff, x + 1.4, 1.0, z);
     solid(g, 4, 0.2, 1.9, WOOD, x, 2.1, z, { studs: false }); box(g, 3.8, 0.2, 1.7, [0x4fd35f, 0xffd93b, 0x9b6bff, 0x3fa7ff][i], x, 2.4, z); for (const [a, b] of [[-1.9, -0.9], [1.9, -0.9], [-1.9, 0.9], [1.9, 0.9]]) box(g, 0.15, 2.6, 0.15, 0x6a3f1e, x + a, 1.3, z + b);
   }
   for (let i = 0; i < 3; i++) { box(g, 1.1, 0.5, 0.8, OLIVE, B.x0 + 3 + i * 0.1, 0.3, B.z0 + 4 + i * 5); box(g, 0.3, 0.2, 0.05, 0xffd23f, B.x0 + 3 + i * 0.1, 0.35, B.z0 + 4.42 + i * 5, { shadow: false }); }
@@ -196,7 +196,7 @@ export function armyUse(id, hero, save, ctx) {
   if (id === 'bush') { const on = toggleBush(hero); SFX.rustle(); if (on) toast('🌿 Ты теперь кустик!<small>замри — никто не догадается · 🌿 — снова стать собой</small>'); return; }
   if (id === 'hide') return ctx.talk('🙈 Прятки', '«Сыграем? Тут никто не проигрывает!»', [
     ['🔎 Я ищу!', () => { ctx.close(); startSeek(hero); SFX.fanfare(); toast('🔎 Отряд спрятался в кустах!<small>ищи, кто хихикает 🤭 — просто подойди поближе</small>'); }],
-    ['🌿 Я прячусь!', () => { ctx.close(); startHide(hero); SFX.rustle(); toast('🌿 Ты теперь кустик! Выбери местечко и замри<small>роботы считают, пока не спрячешься — торопиться не надо</small>'); }],
+    ['🌿 Я прячусь!', () => { ctx.close(); startHide(hero); SFX.rustle(); toast('🌿 Ты теперь кустик! Выбери местечко и замри<small>роботы досчитают до десяти и пойдут искать — но ни за что не узнают</small>'); }],
     ['👌 Потом', () => ctx.close()]]);
   if (id === 'water') { if (!ctx.carrying && throwWater(hero, ctx.cam, ctx.mate?.(), ctx.send)) SFX.swish(); return; }
   if (id === 'pop' || id === 'pillow') { const ev = { sfx: [], mama: ctx.mama }; if (id === 'pop') popOut(hero, save, ev); else addPillow(hero, save, ev); for (const k of new Set(ev.sfx)) SFX[k]?.(); if (ev.save) ctx.persist(); if (ev.say) toast(ev.say); return; }

@@ -3,7 +3,7 @@
 // роботы дружелюбные, краска смешная, любое занятие заканчивается хорошо. Мотя очень впечатлительный.
 // Мир — army.js, отряд — armysquad.js, краска, роботы и танк — armyplay.js, вертолёт и парашют — armyfly.js,
 // прятки и водная битва — armygames.js, взвод на плацу и парад — armyplatoon.js, форма — clothes.js (army: true).
-import { T, scene, box } from './engine.js';
+import { T, scene, box, group } from './engine.js';
 import { nearColliders } from './world.js';
 import { makeLabel } from './fx.js';
 
@@ -86,6 +86,9 @@ export function label(x, y, z, text, color = '#ffffff', w = 5, h = 1.2) { const 
 export function sign(g, x, z, text, color = '#ffe14d') { box(g, 0.25, 2.8, 0.25, 0x6a3f1e, x, 1.4, z); box(g, 2.6, 0.7, 0.12, 0xc8a87a, x, 2.6, z); label(x, 3.7, z, text, color, 5.8, 1.3); }
 export function seeded(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 export const RAINBOW = [0xff4a4a, 0xff9a1a, 0xffd93b, 0x4fd35f, 0x3fa7ff, 0x9b6bff, 0xff7ac8];
+// 🇷🇺 триколор: белый, синий, красный — на флагах, парашюте, технике и форме
+export const RUS = [0xffffff, 0x1c4fc4, 0xd8261a];
+export function tricolor(g, x, y, z, len, h, side = false, t = 0.06) { const f = group(g, x, y, z); RUS.forEach((c, i) => box(f, side ? t : len, h / 3, side ? len : t, c, 0, h / 3 * (1 - i), 0, { shadow: false })); return f; }
 // высота опоры под точкой (x, z) не выше y + 1 — для солдат, роботов и краски
 export function floorAt(x, z, y = 50) {
   let g = -Infinity;

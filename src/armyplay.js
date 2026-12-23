@@ -8,7 +8,7 @@
 import { T, group, scene, box, BOX, mat, dampAngle, angleDiff } from './engine.js';
 import { solid, addCollider, removeColliders, onLevelReset } from './world.js';
 import { makeLabel, puff, confetti } from './fx.js';
-import { FIELD, TANK_HOME, RAINBOW, armySave, star, label, sign, near, floorAt, stepOut, pushWide, V3, today } from './armycore.js';
+import { FIELD, TANK_HOME, RAINBOW, RUS, tricolor, armySave, star, label, sign, near, floorAt, stepOut, pushWide, V3, today } from './armycore.js';
 import { PICS, PAL } from './armypics.js';
 import { squadCheer } from './armysquad.js';
 
@@ -126,7 +126,7 @@ function paintRobot(r, b, ev) {
   const left = pl.robots.filter(x => x.color === null).length;
   if (!left && !pl.party && !pl.rainT) {
     pl.party = 9; const s = star(pl.save, 'robots'); ev.save = true; ev.big = true; ev.sfx.push('fanfare'); squadCheer('🎉');
-    ev.say = `🌈 Все роботы разноцветные! Танцуем!<small>Болтик: «Мы теперь как радуга! Спасибо!»${s ? ' · ' + s : ''}</small>`;
+    ev.say = `🎨 Все роботы разноцветные! Танцуем!<small>Болтик: «Мы теперь как салют! Спасибо!»${s ? ' · ' + s : ''}</small>`;
     for (const x of pl.robots) { x.joy = 9; confetti(x.r.position.clone().setY(3), 14); }
   } else if (!pl.said.hit) { pl.said.hit = 1; ev.say = `🤖 ${NAMES[r.i]}: «Хи-хи, щекотно! Ещё!»<small>раскрась всех шестерых — будет праздник</small>`; }
 }
@@ -159,10 +159,10 @@ export function makeTank(parent, color = TANK_COLORS[0][1]) {
   const wheels = []; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const w = new T.Mesh(new T.CylinderGeometry(0.36, 0.36, 0.12, 8), mat(0x9aa4ad)); w.rotation.z = Math.PI / 2; w.position.set(s * 1.66, 0.5, -1.5 + i); g.add(w); const d = box(w, 0.1, 0.14, 0.5, 0x6a7480); wheels.push(w); }
   own(box(g, 2.2, 0.8, 3.9, color, 0, 1.1, 0)); own(box(g, 2, 0.5, 0.8, color, 0, 1.0, 2.1)); own(box(g, 3.3, 0.14, 4.4, color, 0, 1.16, 0), D);
   for (const s of [-1, 1]) { box(g, 0.34, 0.34, 0.1, 0xffffff, s * 0.62, 1.32, 2.42, { shadow: false }); box(g, 0.18, 0.2, 0.06, 0x2b2b33, s * 0.62, 1.3, 2.48, { shadow: false }); }   // фары-глазки
-  box(g, 0.7, 0.1, 0.06, 0xff8ab8, 0, 0.98, 2.52, { shadow: false }); for (const s of [-1, 1]) box(g, 0.1, 0.16, 0.06, 0xff8ab8, s * 0.36, 1.04, 2.52, { shadow: false });                        // улыбка
+  box(g, 0.7, 0.1, 0.06, 0xd8261a, 0, 0.98, 2.52, { shadow: false }); for (const s of [-1, 1]) box(g, 0.1, 0.16, 0.06, 0xd8261a, s * 0.36, 1.04, 2.52, { shadow: false });                        // улыбка
   const tur = group(g, 0, 1.5, -0.1); own(box(tur, 2, 0.95, 2.1, color, 0, 0.42, 0)); own(box(tur, 1.6, 0.2, 1.7, color, 0, 0.95, 0), D); box(tur, 1.05, 0.14, 1.05, 0x33363c, 0, 1.0, 0, { shadow: false });
-  const gun = group(tur, 0, 0.45, 1.0); own(box(gun, 0.42, 0.42, 1.7, color, 0, 0, 0.8), D); box(gun, 0.62, 0.62, 0.5, 0xffffff, 0, 0, 1.8); RAINBOW.slice(0, 5).forEach((c, i) => box(gun, 0.64, 0.64, 0.06, c, 0, 0, 1.62 + i * 0.1, { shadow: false }));
-  box(tur, 0.05, 1.5, 0.05, 0x33363c, -0.8, 1.6, -0.8); const fl = box(tur, 0.04, 0.4, 0.62, 0xffd23f, -0.8, 2.15, -1.12, { shadow: false }); const st1 = box(tur, 0.05, 0.6, 0.6, 0xffffff, 1.01, 0.45, 0, { shadow: false }); st1.rotation.x = 0.785;
+  const gun = group(tur, 0, 0.45, 1.0); own(box(gun, 0.42, 0.42, 1.7, color, 0, 0, 0.8), D); box(gun, 0.62, 0.62, 0.5, 0xffffff, 0, 0, 1.8); RUS.forEach((c, i) => box(gun, 0.64, 0.64, 0.13, c, 0, 0, 1.95 - i * 0.13, { shadow: false }));
+  box(tur, 0.05, 1.5, 0.05, 0x33363c, -0.8, 1.6, -0.8); const fl = tricolor(tur, -0.8, 2.12, -1.22, 0.84, 0.56, true, 0.04); const st1 = box(tur, 0.05, 0.6, 0.6, 0xffffff, 1.01, 0.45, 0, { shadow: false }); st1.rotation.x = 0.785;
   const ring = new T.Mesh(new T.TorusGeometry(2.3, 0.42, 8, 20), mat(0xff7a3a)); ring.rotation.x = Math.PI / 2; ring.scale.y = 1.25; ring.position.y = 1.0; ring.visible = false; g.add(ring);
   return { g, M, D, tur, gun, wheels, ring, fl, setColor: c => { M.color.setHex(c); D.color.setHex(c).multiplyScalar(0.78); } };
 }

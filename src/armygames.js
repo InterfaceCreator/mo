@@ -1,13 +1,13 @@
 // Лагерь юных солдат 🙈💦 — прятки в роще и водная битва. Проиграть нельзя, времени нет, никто не пугает.
 //   🔎 Я ищу: солдаты прячутся в кустах и хихикают — подошёл поближе, выскакивают «Нашёл!».
 //   🌿 Я прячусь: герой становится кустиком, Болтик и Гаечка смешно ищут не там, поливают кустик — и сдаются.
-//   💦 Водная битва с Утятами: шарики с водой, все хохочут; где капнуло — вырос цветок; все мокрые — радуга, победили ВСЕ.
+//   💦 Водная битва с Утятами: шарики с водой, все хохочут; где капнуло — вырос цветок; все мокрые — арка-триколор, победили ВСЕ.
 //      Вдвоём по сети можно обливать друг друга с мамой. 🛏️ Из подушек строится крепость, на больших подушках — прыгают.
 import { T, group, scene, box, mat, dampAngle, angleDiff } from './engine.js';
 import { tree, addCollider, solid, onLevelReset } from './world.js';
 import { makeLabel, puff, confetti, arc } from './fx.js';
 import { animateHero } from './hero.js';
-import { GROVE, WATER, RAINBOW, WOOD, armySave, star, label, sign, near, floorAt, V3 } from './armycore.js';
+import { GROVE, WATER, RAINBOW, RUS, tricolor, WOOD, armySave, star, label, sign, near, floorAt, V3 } from './armycore.js';
 import { MEN, manModel, squadHide, squadNear, squadCheer } from './armysquad.js';
 import { robot, bits, NAMES, _pl } from './armyplay.js';
 
@@ -45,7 +45,7 @@ function buildGrove(g) {
 const DUCKS = [['Утя', 0xffd93b], ['Капелька', 0xff9ac8], ['Лейкин', 0x7fd84a], ['Бульк', 0xff9a3a]];
 const MZ = (WATER.z0 + WATER.z1) / 2, OUR = -108, THEIR = -135;
 function pillow(g, x, y, z, c, wx = 1.2, wz = 2.1) { const m = group(g, x, y, z); box(m, wx, 0.72, wz, c, 0, 0, 0); box(m, wx * 0.8, 0.9, wz * 0.84, c, 0, 0, 0); box(m, wx * 0.5, 0.94, wz * 0.3, 0xffffff, 0, 0, 0, { shadow: false }); return m; }
-const SOFT = [0xffb8d8, 0xb8dcff, 0xfff0a8, 0xc8f5b8, 0xd8c8ff];
+const SOFT = [0xf4f6fa, 0x5f8fe8, 0xe8605a, 0xb8dcff, 0xffe08a];
 const colOf = (x, y, z, wx = 1.2, wz = 2.1) => addCollider({ x0: x - wx / 2, x1: x + wx / 2, y0: y - 0.45, y1: y + 0.45, z0: z - wz / 2, z1: z + wz / 2 });
 function buildWater(g, save) {
   const W = WATER; box(g, W.x1 - W.x0, 0.05, W.z1 - W.z0, 0x9fe27a, (W.x0 + W.x1) / 2, 0.03, MZ, { shadow: false });
@@ -56,7 +56,7 @@ function buildWater(g, save) {
   const slots = []; for (let i = 0; i < 5; i++) slots.push([OUR, 0.45, MZ + (i - 2) * 2.2, 0]); for (const s of [-1, 1]) slots.push([OUR + 1.6, 0.45, MZ + s * 6, 1]); for (let i = 0; i < 5; i++) slots.push([OUR, 1.35, MZ + (i - 2) * 2.2, 0]);
   w.pil = slots.map(([x, y, z, side], i) => { const a = side ? [2.1, 1.2] : [1.2, 2.1], m = pillow(g, x, y, z, SOFT[(i * 2) % 5], ...a), c = colOf(x, y, z, ...a); m.userData.dynamic = true; m.visible = false; c.off = true; return { m, c, at: V3(x, y, z) }; });
   w.n = armySave(save).got.fort ? slots.length : 4; for (let i = 0; i < w.n; i++) { w.pil[i].m.visible = true; w.pil[i].c.off = false; }
-  w.flag = group(g, OUR + 1.2, 0, MZ); w.flag.userData.dynamic = true; box(w.flag, 0.12, 4.4, 0.12, 0xe8ecf0, 0, 2.2, 0); box(w.flag, 0.06, 0.8, 1.3, 0xff7ac8, 0, 3.9, 0.7); w.flag.visible = w.n >= slots.length;
+  w.flag = group(g, OUR + 1.2, 0, MZ); w.flag.userData.dynamic = true; box(w.flag, 0.12, 4.4, 0.12, 0xe8ecf0, 0, 2.2, 0); tricolor(w.flag, 0, 3.75, 0.92, 1.8, 1.2, true); w.flag.visible = w.n >= slots.length;
   for (let i = 0; i < 5; i++) pillow(g, -100 + (i % 2) * 1.5, 0.45 + (i > 3 ? 0.9 : 0), 240 + (i % 3 === 2 ? 1.6 : 0) - (i > 3 ? 0.5 : 0), SOFT[i], 1.4, 1.6);        // запас подушек
   w.jump = [226.5, MZ, 238].map((z, i) => { const m = group(g, -101.5, 0.25, z); m.userData.dynamic = true; box(m, 2.7, 0.45, 2.7, SOFT[i], 0, 0, 0); box(m, 2.2, 0.55, 2.2, 0xffffff, 0, 0, 0); box(m, 1.6, 0.58, 1.6, SOFT[i], 0, 0, 0); addCollider({ x0: -102.8, x1: -100.2, y0: 0, y1: 0.5, z0: z - 1.3, z1: z + 1.3 }); return { m, x: -101.5, z, k: 0 }; });
   for (const [x, z] of [[-111, 225], [-111, 240], [-138, 225], [-138, 240]]) { solid(g, 1.7, 0.7, 1.7, 0x3fa7ff, x, 0, z, { studs: false }); for (let i = 0; i < 5; i++) { const b = new T.Mesh(new T.SphereGeometry(0.36, 10, 8), mat(RAINBOW[i])); b.position.set(x + [-0.4, 0.4, 0, -0.35, 0.35][i], 0.9 + (i === 2 ? 0.3 : 0), z + [-0.35, -0.3, 0, 0.4, 0.4][i]); g.add(b); } }   // тазы с шариками
@@ -65,7 +65,7 @@ function buildWater(g, save) {
     const z = MZ + (i - 1.5) * 2.5, l = makeLabel(2.8, 0.7); l.position.y = 3.6; q.add(l); l.userData.set('🐤 ' + name, { color: '#fff6c0' }); q.position.set(THEIR - 2.4, 0, z);
     return { i, g: q, m, l, z, z0: z, face: Math.PI / 2, wet: 0, joy: 0, t: i * 1.3 };
   });
-  const rb = group(g, -121.5, -1, MZ); rb.rotation.y = Math.PI / 2; rb.userData.dynamic = true; RAINBOW.forEach((c, i) => { const m = new T.Mesh(new T.TorusGeometry(15 - i * 0.75, 0.38, 6, 36, Math.PI), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8 })); rb.add(m); }); rb.visible = false; w.rb = rb;
+  const rb = group(g, -121.5, -1, MZ); rb.rotation.y = Math.PI / 2; rb.userData.dynamic = true; RUS.forEach((c, i) => { const m = new T.Mesh(new T.TorusGeometry(15 - i * 1.5, 0.76, 6, 36, Math.PI), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.92 })); rb.add(m); }); rb.visible = false; w.rb = rb;
   label(-122, 8, MZ, '💦 Водная битва', '#bfe8ff', 6, 1.5); sign(g, -96.5, 226, '💦 Водная битва', '#bfe8ff');
 }
 export function buildGames(g, save) { w = { g, save, flowers: [], party: 0, on: 0, duckT: 0, manT: 0, cool: 0, said: {}, c: 0 }; buildGrove(g); buildWater(g, save); }
@@ -142,10 +142,11 @@ function updateHide(dt, hero, save, ev) {
   // прячется герой: роботы никогда не находят
   const say = (r, t) => { if (r.say !== t) { r.say = t; r.l.userData.set(t, { color: '#ffffff' }); } };
   for (const r of gm.bots) r.l.visible = true;
-  if (gm.phase === 'count') {                                            // считают, пока герой не спрячется — хоть сто лет
-    gm.bots.forEach((r, i) => { r.face = Math.PI / 2; walkBot(r, dt, r.r.position.x, r.r.position.z, 0); r.arms[0].rotation.z = -2.7; r.arms[1].rotation.z = 2.7; say(r, i ? '🙈 Чур, не подглядываю!' : COUNT[Math.min(COUNT.length - 1, Math.floor(gm.t / 2.2))]); });
-    gm.still = inGrove(p) && hero.speed < 0.5 && !near(p, -157.5, 215, 4) ? gm.still + dt : 0;
-    if (gm.still > 2.2) { gm.phase = 'look'; gm.t = 0; ev.sfx.push('bell'); for (const r of gm.bots) { say(r, '🔎 Иду искать!'); r.route = [...w.spots].filter(s => !near(p, s.x, s.z, 6)).sort(() => Math.random() - 0.5).slice(0, 2); r.wait = 0.8; } ev.say = '🤫 Тс-с! Ищут!<small>стой тихо — ты теперь кустик · надоело прятаться — жми 🌿</small>'; }
+  if (gm.phase === 'count') {                                            // считают до десяти; замер раньше — раньше и пойдут. Идут всегда, даже если кустик стоит прямо у них под носом: всё равно не узнают
+    const home = inBox(p, GROVE, 5); if (!home) gm.t = Math.min(gm.t, 9);   // ушёл из рощи — подождут, пока вернётся
+    gm.bots.forEach((r, i) => { r.face = Math.PI / 2; walkBot(r, dt, r.r.position.x, r.r.position.z, 0); r.arms[0].rotation.z = -2.7; r.arms[1].rotation.z = 2.7; say(r, !home ? '🙈 Прячься в роще — мы подождём' : i ? '🙈 Чур, не подглядываю!' : COUNT[Math.min(COUNT.length - 1, Math.floor(gm.t / 2.2))]); });
+    gm.still = home && hero.speed < 0.5 ? gm.still + dt : 0;
+    if (home && (gm.still > (near(p, -157.5, 215, 4) ? 6 : 2.2) || gm.t > 14)) { gm.phase = 'look'; gm.t = 0; ev.sfx.push('bell'); for (const r of gm.bots) { say(r, '🔎 Иду искать!'); r.route = [...w.spots].filter(s => !near(p, s.x, s.z, 6)).sort(() => Math.random() - 0.5).slice(0, 2); r.wait = 0.8; } ev.say = '🤫 Тс-с! Ищут!<small>стой тихо — ты теперь кустик · надоело прятаться — жми 🌿</small>'; }
     return;
   }
   if (gm.phase === 'look') {
@@ -157,7 +158,7 @@ function updateHide(dt, hero, save, ev) {
       const T0 = r.route[0], tx = T0 ? T0.x + 2 : p.x + (i ? 2.4 : -2.4), tz = T0 ? T0.z : p.z + 1.6, d = walkBot(r, dt, tx, tz, 4.2);
       if (d < 0.6) { if (T0) { r.route.shift(); T0.sh = 0.8; r.wait = 1.8; say(r, rnd(HMM)); ev.sfx.push('pop'); } else { r.fin = true; r.wait = 3.2; say(r, i ? '💧 Полью его водичкой' : '😍 Какой красивый кустик!'); ev.sfx.push('bubbles'); } }
     }
-    if (done === 2) { gm.phase = 'give'; gm.t = 0; for (const r of gm.bots) say(r, '🏳️ Сдаёмся! Где же ты?'); ev.say = '🏳️ Роботы сдаются! Не нашли!<small>жми 🌿 — выпрыгни из кустика</small>'; ev.sfx.push('star'); }
+    if (done === 2 || gm.t > 45) { gm.phase = 'give'; gm.t = 0; for (const r of gm.bots) say(r, '🏳️ Сдаёмся! Где же ты?'); ev.say = '🏳️ Роботы сдаются! Не нашли!<small>жми 🌿 — выпрыгни из кустика</small>'; ev.sfx.push('star'); }
     return;
   }
   for (const r of gm.bots) { r.face = Math.atan2(p.x - r.r.position.x, p.z - r.r.position.z); walkBot(r, dt, r.r.position.x, r.r.position.z, 0); }
@@ -195,7 +196,7 @@ function land(b, hero, save, ev) {
     if (d.wet < 3 && ++d.wet === 3) { d.l.userData.set('💧 ' + DUCKS[d.i][0] + ' — как рыбка!', { color: '#bfe8ff' }); ev.sfx.push('bubbles'); }
     if (!w.party && w.ducks.every(q => q.wet >= 3)) {
       w.party = 12; w.on = 0; const s = star(save, 'water'); ev.save = true; ev.big = !!s; ev.sfx.push('fanfare'); squadCheer('💦'); for (const q of w.ducks) q.joy = 9; confetti(V3(-121.5, 4, MZ), 90); for (let i = 0; i < 12; i++) flower(WATER.x0 + 6 + Math.random() * 38, WATER.z0 + 2 + Math.random() * 17);
-      ev.say = `🌈 Все мокрые — значит, все победили!<small>Утята: «Ура! Ещё разок?»${s ? ' · ' + s : ''}</small>`;
+      ev.say = `🎉 Все мокрые — значит, все победили!<small>Утята: «Ура! Ещё разок?»${s ? ' · ' + s : ''}</small>`;
     }
   } else if (p.y < 1) flower(p.x, p.z);
 }

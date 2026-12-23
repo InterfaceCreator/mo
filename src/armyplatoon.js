@@ -6,7 +6,7 @@ import { onLevelReset, addCollider } from './world.js';
 import { puff, confetti } from './fx.js';
 import { buildHero } from './hero.js';
 import { dressHero } from './clothes.js';
-import { PLAZA, KITCHEN, RAINBOW, V3, near } from './armycore.js';
+import { PLAZA, KITCHEN, RUS, V3, near } from './armycore.js';
 import { bits, makeTank, poseTank, TANK_COLORS } from './armyplay.js';
 import { makeHeli, poseHeli } from './armyfly.js';
 
@@ -65,7 +65,7 @@ export function buildPlatoon(g) {
   pl = { root, P, men, piv: Object.fromEntries(['armL', 'armR', 'legL', 'legR', 'head'].map(k => [k, b.m[k].position.clone()])), s: 0, go: 1, ph: 0, t: 0, hold: 0, spoon, parade: null, beat: 0, hiT: 0 };
 }
 
-// ---------- 🎺 парад: взвод, танк и вертолёт с разноцветным конфетти, один круг по плацу ----------
+// ---------- 🎺 парад: взвод, танк и вертолёт с бело-сине-красным конфетти, один круг по плацу ----------
 export const paradeOn = () => !!pl?.parade;
 export function startParade() {
   if (!pl || pl.parade) return false;
@@ -107,7 +107,7 @@ export function updatePlatoon(dt, hero, active, ev) {
   D.t += dt; D.d += ds; const end = D.d > LOOP, sc = Math.min(1, D.t * 1.5);
   at(pl.s - 13, 0, o); D.tank.g.position.set(o.x, 0.06, o.z); D.tank.g.rotation.y = o.f; D.tank.g.scale.setScalar(sc); poseTank(D.tank, dt, { a: Math.sin(D.t * 0.8) * 0.5, speed: STEP * pl.go, t });
   const ha = D.t * 0.42, h = D.heli.g.position; h.set(CX + Math.sin(ha) * 19, 13 + Math.sin(D.t) * 0.6 + Math.max(0, 1 - D.t / 3) * 25, CZ + Math.cos(ha) * 15); D.heli.g.rotation.y = Math.atan2(Math.cos(ha) * 19, -Math.sin(ha) * 15); poseHeli(D.heli, dt, 1, 7);
-  if ((D.c -= dt) <= 0) { D.c = 0.35; bits(h.clone().setY(h.y - 0.6), [RAINBOW[Math.floor(D.t * 1.2) % 7], 0xffffff], 4); }
+  if ((D.c -= dt) <= 0) { D.c = 0.35; bits(h.clone().setY(h.y - 0.6), RUS, 6); }
   if (pl.go > 0.5 && near(p, CX, CZ, 45) && (pl.beat -= dt) <= 0) { pl.beat = 0.49; pl.n = (pl.n || 0) + 1; ev.sfx.push(pl.n % 4 ? 'step' : 'kick'); }
   if (end) { puff('✨', h.clone(), { size: 2 }); puff('✨', V3(o.x, 2, o.z), { size: 2 }); for (const m of [D.tank, D.heli]) { pl.root.remove(m.g); m.g.traverse(c => { if (c.isMesh && !c.material.userData.cached) c.material.dispose(); }); } pl.parade = null; confetti(V3(CX, 6, CZ), 80); ev.sfx.push('fanfare'); ev.say = '🎺 Парад закончился! Молодцы!<small>захочешь ещё — кнопка 🫡 → «Парад»</small>'; }
 }
