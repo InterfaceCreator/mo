@@ -46,8 +46,7 @@ export function buildArmy(g, save) {
   solid(g, 3.4, 0.5, 9, WOOD, -117, 0, 162, { studs: false }); box(g, 0.2, 1.1, 9, 0xc8262b, -118.5, 1.0, 162); for (const z of [158, 166]) box(g, 0.25, 1.3, 0.25, WOOD, -118.5, 1.1, z);
   box(g, 1.2, 0.3, 1.2, 0xe8e4dc, FLAG.x, 0.65, FLAG.z); box(g, 0.18, 10, 0.18, 0xe8ecf0, FLAG.x, 5.6, FLAG.z); const top = new T.Mesh(new T.SphereGeometry(0.22, 10, 8), mat(0xffd23f)); top.position.set(FLAG.x, 10.7, FLAG.z); g.add(top);
   const fl = group(g, FLAG.x, 1.7, FLAG.z); fl.userData.dynamic = true; st.flag = fl; st.flagP = [];
-  [0x4fd35f, 0xffd93b, 0xff7a3a].forEach((c, r) => { for (let i = 0; i < 6; i++) { const p = box(fl, 0.52, 0.55, 0.06, c, 0.36 + i * 0.5, 0.55 - r * 0.55, 0, { shadow: false }); st.flagP.push({ p, i }); } });
-  const star5 = box(fl, 0.62, 0.62, 0.1, 0xffffff, 1.6, 0, 0, { shadow: false }); star5.rotation.z = 0.785; st.flagP.push({ p: star5, i: 2.5 });
+  [0xffffff, 0x1c4fc4, 0xd8261a].forEach((c, r) => { for (let i = 0; i < 6; i++) { const p = box(fl, 0.52, 0.55, 0.06, c, 0.36 + i * 0.5, 0.55 - r * 0.55, 0, { shadow: false }); st.flagP.push({ p, i }); } });
   const done = armySave(save).got.flag; st.flagUp = done ? 1 : 0;
   const { g: cg, m: cm } = manModel({ skin: 0xf2c29a, hair: 0x8a8f96, hairHi: 0xa8aeb6, style: 'crop', beard: 0xd8dce2 }, { suit: 'a_sergeant', hat: 'a_cap' });
   g.add(cg); cg.position.set(CHIEF.x, 0, CHIEF.z); cg.rotation.y = Math.PI / 2; cg.scale.setScalar(1.12); st.chief = { g: cg, m: cm };
