@@ -197,7 +197,7 @@ function swingArm(p) {
 }
 
 // анимация: speed — скорость по земле, air — в воздухе
-export function animateHero(m, dt, { speed = 0, maxSpeed = 1, air = false, vy = 0, carry = false, stun = false, tool = null, swing = -1, glide = false, sit = false, ride = false, swim = false, spa = null, spaK = 0, dacha = null, dachaK = 0, sleep = false } = {}) {
+export function animateHero(m, dt, { speed = 0, maxSpeed = 1, air = false, vy = 0, carry = false, stun = false, tool = null, swing = -1, glide = false, chute = false, sit = false, ride = false, swim = false, spa = null, spaK = 0, dacha = null, dachaK = 0, sleep = false } = {}) {
   animMove(m, dt, speed, maxSpeed, air, vy);
   if (ride) {                                                              // верхом на драконе: сидит в седле, ноги по бокам, руки вперёд; ride 2 — сзади, на втором седле
     m.body.position.y = 1.45; m.body.position.z = ride === 2 ? -0.95 : 0; m.legL.rotation.x = m.legR.rotation.x = -1.1; m.legL.rotation.z = -0.45; m.legR.rotation.z = 0.45;
@@ -223,6 +223,10 @@ export function animateHero(m, dt, { speed = 0, maxSpeed = 1, air = false, vy = 
   if (glide) {
     m.armL.rotation.x = m.armR.rotation.x = -3.0; m.armL.rotation.z = -0.15; m.armR.rotation.z = 0.15;
     m.legL.rotation.x = Math.sin(performance.now() / 150) * 0.4; m.legR.rotation.x = -m.legL.rotation.x;
+  }
+  if (chute) {                                                             // под парашютом: держится за стропы, ноги болтаются (купол — armyfly.js)
+    m.armL.rotation.x = m.armR.rotation.x = -2.8; m.armL.rotation.z = -0.35; m.armR.rotation.z = 0.35;
+    m.legL.rotation.x = Math.sin(performance.now() / 320) * 0.35 - 0.15; m.legR.rotation.x = -Math.sin(performance.now() / 320) * 0.35 - 0.15;
   }
   // инструмент в руке: держит наготове или бьёт обеими руками (прячем, когда сидит или спит)
   for (const k in m.tools) m.tools[k].visible = k === tool && !carry && !sit && !sleep;

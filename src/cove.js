@@ -16,6 +16,7 @@ import { createLampPost } from './daynight.js';
 import { input } from './input.js';
 import { COVE, SHORE, FLAT_Y, SHELF_Y, DEEP_Y, ISLE_Y, ISLE_RIM, ISLES, SANDBAR, PIER, MOOR, CAVE, CASTLE, FORT, CAPTAIN, BOUNDS, WRECK,
   seaLevel, lowTide, tideLeft, floorAt, inSeaArea, coveSave, STAGES, MAT, canBuild, seeded, palm, rock, V3 } from './covecore.js';
+import { GATE_N } from './armycore.js';
 import { relief, noise, flatMask, grassColor, sandColor } from './relief.js';
 import { buildCoveFun, buildSeaFun, funItems, funUse, updateFun, onRepaint, setLighthouse } from './covefun.js';
 import { buildCovePlay, buildSeaPlay, playItems, playUse, updateCovePlay, hideParrot, LIGHT_H, COCO_PALMS } from './coveplay.js';
@@ -60,21 +61,24 @@ export function buildMeadow(g, save) {
   st = { gullT: 3 };
   solid(g, x1 - x0 + 1, 1, ZL, 0x6fd04a, (x0 + x1 + 1) / 2, -1, ZM, { studs: true });
   solid(g, x1 - x0, 3, 1.4, 0x3f9e3a, (x0 + x1) / 2, 0, Z0 + 0.7, { cam: true });
-  solid(g, x1 - x0, 3, 1.4, 0x3f9e3a, (x0 + x1) / 2, 0, Z1 - 0.7, { cam: true });
+  const AG = GATE_N;                                                                // проход в Лагерь юных солдат (army.js)
+  for (const [a, b] of [[x0, AG.x - AG.w / 2], [AG.x + AG.w / 2, x1]]) solid(g, b - a, 3, 1.4, 0x3f9e3a, (a + b) / 2, 0, Z1 - 0.7, { cam: true });
+  box(g, 3, 0.06, Z1 - ROAD_Z, 0xe9d9a6, AG.x, 0.032, (Z1 + ROAD_Z) / 2, { shadow: false });
+  sign(g, AG.x + 4, ROAD_Z + 4.5, '🪖 Лагерь юных солдат ↓', '#d8ffb0');
   solid(g, 1.4, 3, -6 - Z0, 0x3f9e3a, x1 - 0.7, 0, (Z0 - 6) / 2, { cam: true });   // к северу от стены базы — изгородь
   // дорожка от ворот к морю
   box(g, x1 - x0 + 1, 0.06, 3, 0xe9d9a6, (x0 + x1 + 1) / 2, 0.03, ROAD_Z, { shadow: false });
   for (let x = x0 + 2; x < x1; x += 4) box(g, 0.5, 0.07, 0.5, 0xd8c890, x, 0.035, ROAD_Z + (x % 8 ? 1.9 : -1.9), { shadow: false });
   // холмы луга: ровно у дорожки и по краям (у базы и у пляжа)
-  const N = noise(11), flat = flatMask([[x0 - 2, x1 + 2, ROAD_Z - 5, ROAD_Z + 5], [x1 - 8, x1 + 2, Z0, Z1], [x0 - 2, x0 + 4, Z0, Z1]], 12);
+  const N = noise(11), flat = flatMask([[x0 - 2, x1 + 2, ROAD_Z - 5, ROAD_Z + 5], [x1 - 8, x1 + 2, Z0, Z1], [x0 - 2, x0 + 4, Z0, Z1], [AG.x - 3, AG.x + 3, ROAD_Z, Z1 + 2]], 12);
   const H = relief(g, { id: 'meadow', x0, x1, z0: Z0 + 1.4, z1: Z1 - 1.4, height: (x, z) => (N(x, z, 20) * 8 - 2.6) * flat(x, z), color: grassColor() });
   for (let i = 0, n = 0; i < 300 && n < 34; i++) {
     const x = x0 + 3 + R() * (x1 - x0 - 6), z = Z0 + 3 + R() * (ZL - 6);
-    if (Math.abs(z - ROAD_Z) < 6) continue;
+    if (Math.abs(z - ROAD_Z) < 6 || (z > ROAD_Z && Math.abs(x - AG.x) < 5)) continue;
     tree(g, x, z, 0.9 + R() * 0.5, H(x, z), ['oak', 'birch', 'apple', 'pine'][Math.floor(R() * 4)]); n++;
   }
   for (let i = 0; i < 110; i++) {
-    const x = x0 + R() * (x1 - x0), z = Z0 + 3 + R() * (ZL - 6); if (Math.abs(z - ROAD_Z) < 2.5) continue;
+    const x = x0 + R() * (x1 - x0), z = Z0 + 3 + R() * (ZL - 6); if (Math.abs(z - ROAD_Z) < 2.5 || (z > ROAD_Z && Math.abs(x - AG.x) < 2)) continue;
     const y = H(x, z); box(g, 0.08, 0.4, 0.08, 0x3fae3a, x, y + 0.2, z, { shadow: false }); box(g, 0.3, 0.2, 0.3, [0xff5a8a, 0xffd23f, 0xffffff, 0x9b6bff, 0x7fd4ff][i % 5], x, y + 0.45, z, { shadow: false });
   }
   [['bunny', -84, 20], ['hedgehog', -100, 66], ['bunny', -116, 90], ['squirrel', -92, -10], ['deer', -110, 0]].forEach(([k, x, z]) => addCritter(k, x, z, { x, z, r: 8 }));

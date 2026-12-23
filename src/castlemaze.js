@@ -115,7 +115,7 @@ export function updateMaze(dt, hero, save, ev) {
   const p = hero.pos, M = mv(save), inside = inMaze(p);
   mz.cup.rotation.y += dt * 1.2;
   // в лабиринте — вид от первого лица (camera.js): сверху дорогу не подсмотришь
-  if (inside && !hero.fly && p.y > 2.5) { p.y = 2.5; if (hero.vel.y > 0) hero.vel.y = 0; }      // потолок для прыжков: через кусты не перескочить
+  if (inside && !hero.fly && !hero.heli && !hero.chute && p.y > 2.5) { p.y = 2.5; if (hero.vel.y > 0) hero.vel.y = 0; }      // потолок для прыжков: через кусты не перескочить
   if (inside && !mz.pitch) { mz.pitch = true; hero.fpv = true; for (const l of mz.labels) l.visible = false; }      // таблички видно сквозь кусты — внутри прячем
   else if (!inside && mz.pitch) { mz.pitch = false; hero.fpv = false; for (const l of mz.labels) l.visible = true; }
   // секундомер: пошёл — как только зашёл; вышел — сброс

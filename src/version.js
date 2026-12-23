@@ -1,2 +1,2 @@
 // Номер сборки — пишется сам перед каждым коммитом (.githooks/pre-commit)
-export const VERSION = 'сборка 75 · 29.11 12:24';
+export const VERSION = 'сборка 76 · 23.12 10:39';

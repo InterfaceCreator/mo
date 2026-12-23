@@ -8,8 +8,8 @@ import { vasyaPos } from './vasya.js';
 
 const FACE = { pushinka: '🐿️', timosha: '🎃', ryaba: '🐔', galya: '👩‍🍳', gena: '🧔', misha: '🧢', vanya: '👦', sonya: '👧', kolya: '⚽', olya: '⚽', masha: '🎨', alisa: '🦆', timur: '🎳', petya: '🏃', vasya: '🐱', borya: '🦫', yosha: '🦔', uhu: '🦉', lisa: '🦊', tyoma: '🐻' };
 const BEAST = { capy: '🐹', goose: '🪿', boar: '🐗', deer: '🦌', brownbear: '🐻', lizard: '🦎', dragon: '🐉', peng: '🐧', dino: '🦖', bear: '🐻‍❄️', icedragon: '🐉', golddragon: '🐲', gorilla: '🦍' };
-const TABS = [['cove', '⚓ Бухта'], ['base', '🏠 База'], ['castle', '🏰 Замок'], ['dino', '🦖 Долина'], ['forest', '🌲 Лес'], ['autumn', '🍂 Осень'], ['track', '🏁 Дорожка']];
-const locOf = id => id === 'cove' || id === 'dino' || id === 'castle' ? 'base' : id;     // бухта, Долина и замок — части базы
+const TABS = [['cove', '⚓ Бухта'], ['army', '🪖 Лагерь'], ['base', '🏠 База'], ['castle', '🏰 Замок'], ['dino', '🦖 Долина'], ['forest', '🌲 Лес'], ['autumn', '🍂 Осень'], ['track', '🏁 Дорожка']];
+const locOf = id => id === 'cove' || id === 'army' || id === 'dino' || id === 'castle' ? 'base' : id;     // бухта, Долина и замок — части базы
 const $ = id => document.getElementById(id);
 
 // st: { loc, hero: { x, z, face }, save }
@@ -19,7 +19,7 @@ export function openMap(st) {
   const show = id => { tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.loc === id)); draw(id, st); };
   tabs.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.loc));
   $('map').classList.add('on');
-  const start = st.loc === 'base' && st.hero ? (st.hero.x < -66 ? 'cove' : st.hero.x > 66 ? 'dino' : st.hero.z < -8 ? 'castle' : 'base') : st.loc;   // открываем там, где ты
+  const start = st.loc === 'base' && st.hero ? (st.hero.x < -66 && st.hero.z > 130 ? 'army' : st.hero.x < -66 ? 'cove' : st.hero.x > 66 ? 'dino' : st.hero.z < -8 ? 'castle' : 'base') : st.loc;   // открываем там, где ты
   show(TABS.some(([id]) => id === start) ? start : 'base');
 }
 
@@ -97,5 +97,5 @@ function draw(id, st) {
     c.restore(); label('Ты', px, py - r - 4, '#ff6a6a', 12);
   }
   c.restore();
-  $('mapHint').textContent = id === 'cove' ? (rot ? 'вверху — море и острова, внизу — база' : 'слева — море и острова, справа — база') : id === 'dino' ? (rot ? 'вверху — база, внизу — Долина динозавров' : 'слева — база, справа — Долина динозавров') : id === 'track' ? `Круг ${(st.save.track || {}).round || 1} · ` + (rot ? 'дом слева → логово дракона справа' : 'дом внизу → логово дракона вверху') + ' · жёлтым — кто следующий' : id === 'base' ? (rot ? 'справа — порталы в Лес, Пустыню и Лёд' : 'вверху — порталы в Лес, Пустыню и Лёд') : 'вход из базы — внизу (🌀)';
+  $('mapHint').textContent = id === 'army' ? (rot ? 'справа — луг и база, внизу — дача' : 'вверху — луг и база, справа — дача') : id === 'cove' ? (rot ? 'вверху — море и острова, внизу — база' : 'слева — море и острова, справа — база') : id === 'dino' ? (rot ? 'вверху — база, внизу — Долина динозавров' : 'слева — база, справа — Долина динозавров') : id === 'track' ? `Круг ${(st.save.track || {}).round || 1} · ` + (rot ? 'дом слева → логово дракона справа' : 'дом внизу → логово дракона вверху') + ' · жёлтым — кто следующий' : id === 'base' ? (rot ? 'справа — порталы в Лес, Пустыню и Лёд' : 'вверху — порталы в Лес, Пустыню и Лёд') : 'вход из базы — внизу (🌀)';
 }

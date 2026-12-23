@@ -12,6 +12,7 @@ import { makeLabel, puff, confetti } from './fx.js';
 import { buildHero, compactHero, PEOPLE } from './hero.js';
 import { BANYA } from './spa.js';
 import { PIT } from './bunker.js';
+import { GATE_E } from './armycore.js';
 import { createLampPost, registerLamp, registerWindow, getNightK, runSleepScreen, dismissSleepScreen, setDayTime } from './daynight.js';
 
 export const DACHA_BED = { x: -38.6, z: 199.8, y: 0.52 };
@@ -182,7 +183,7 @@ export function buildDacha(w) {
   for (const [x0, x1, z0, z1] of [[G.x0, G.x1, G.z0, H.z0], [G.x0, G.x1, H.z1, G.z1], [G.x0, H.x0, H.z0, H.z1], [H.x1, G.x1, H.z0, H.z1]])
     solid(w, x1 - x0, 1, z1 - z0, 0x6fd04a, mid(x0, x1), -1, mid(z0, z1));
   for (const [x0, x1, z0, z1] of [
-    [G.x0, G.x0 + 1.4, G.z0, G.z1],
+    [G.x0, G.x0 + 1.4, G.z0, GATE_E.z - GATE_E.w / 2], [G.x0, G.x0 + 1.4, GATE_E.z + GATE_E.w / 2, G.z1],   // проход в Лагерь юных солдат (army.js)
     [G.x1 - 1.4, G.x1, G.z0, G.z1],
     [G.x0, G.x1, G.z1 - 1.4, G.z1]
   ])
@@ -190,7 +191,8 @@ export function buildDacha(w) {
   for (let i = 0; i < 40; i++) {
     const side = i % 3, t = R();
     const [x, z] = side === 0 ? [G.x0 - 3 - R() * 6, G.z0 + 6 + t * (G.z1 - G.z0)] : side === 1 ? [G.x1 + 3 + R() * 6, G.z0 + 6 + t * (G.z1 - G.z0)] : [G.x0 + t * (G.x1 - G.x0), G.z1 + 3 + R() * 6];
-    tree(w, x, z, 1 + R() * 0.4, 0, R() < 0.5 ? 'pine' : 'oak');
+    const ts = 1 + R() * 0.4, tk = R() < 0.5 ? 'pine' : 'oak';
+    if (side !== 0) tree(w, x, z, ts, 0, tk);                          // с запада — луг и лагерь, у них свои деревья
   }
 
   // дорога: плавная грунтовка
@@ -256,6 +258,7 @@ export function buildDacha(w) {
     { d: (x, z) => { let m = 1e9; for (const q of road) m = Math.min(m, Math.hypot(q.x - x, q.z - z)); return m - 4; } },
     { d: (x, z) => Math.abs(z - zs(x)) - 5 }, [BANYA.x - 12, BANYA.x + 14, BANYA.z - 8, BANYA.z + 8], [DACHA.x0 - 3, DACHA.x1 + 3, DACHA.z0 - 4, G.z1],
     [PIT.x0 - 5, PIT.x0 + PIT.n + 5, PIT.z0 - 6, PIT.z0 + PIT.n + 5], [G.x0, G.x1, G.z0, G.z0 + 5], [DACHA_GATE.x - 6, DACHA_GATE.x + 6, G.z0, G.z0 + 10],
+    [G.x0, ROAD[7][0] + 2, GATE_E.z - 5, GATE_E.z + 9],                  // дорожка к лагерю
     { c: [-55, 125, 3] }, { c: [-6, 133, 3] }, { c: [-52, 160, 3] }, { c: [2, 168, 3] },
   ], 9);
   const HH = relief(w, { id: 'dacha', x0: G.x0 + 1.4, x1: G.x1 - 1.4, z0: G.z0, z1: DACHA.z0 - 2, height: (x, z) => (RN(x, z, 18) * 9 - 2.9) * dflat(x, z), color: grassColor(0.3) });
@@ -287,6 +290,11 @@ export function buildDacha(w) {
   const sq = road[Math.floor(road.length * 0.55)], sx0 = sq.x - sq.rx * 3, sz0 = sq.z - sq.rz * 3;
   box(w, 0.25, 2.6, 0.25, 0x6a3f1e, sx0, 1.3, sz0);
   const sign = makeLabel(4.4, 1.1); sign.position.set(sx0, 3.2, sz0); scene.add(sign); sign.userData.set('🏡 Дача — уже близко!', { color: '#ffe14d' });
+
+  // дорожка от калитки участка на запад — к Лагерю юных солдат
+  box(w, ROAD[7][0] - G.x0, 0.05, 2, 0xd9b98a, mid(G.x0, ROAD[7][0]), 0.025, GATE_E.z - 0.4, { shadow: false });
+  box(w, 0.25, 2.8, 0.25, 0x6a3f1e, -62, 1.4, 177); box(w, 2.6, 0.7, 0.12, 0xc8a87a, -62, 2.6, 177);
+  { const al = makeLabel(5.6, 1.3); al.position.set(-62, 3.6, 177); scene.add(al); al.userData.set('🪖 Лагерь юных солдат', { color: '#d8ffb0' }); }
 
   // стога сена
   for (const [x, z] of [[-55, 125], [-6, 133], [-52, 160], [2, 168]]) { box(w, 3, 2, 3, 0xe8c45a, x, 1, z); box(w, 2, 0.8, 2, 0xf2d27a, x, 2.4, z); }

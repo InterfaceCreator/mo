@@ -98,6 +98,8 @@ export function setupBaseSectors(w, save, profile, hero, B, at = hero.pos) {
     // на запад через ворота у домика: луг → Пиратская бухта → море с островами (cove.js)
     new Sector({ id: 'base_meadow', bounds: { x0: -130, x1: -66, z0: -40, z1: 130 }, build: g => B.meadow(g, save) }),
     new Sector({ id: 'base_cove', bounds: { x0: -200, x1: -130, z0: -40, z1: 130 }, build: g => B.cove(g, save) }),
+    // на юг от луга и на запад от дачи: Лагерь юных солдат (army.js)
+    new Sector({ id: 'base_army', bounds: { x0: -190, x1: -66, z0: 130, z1: 246 }, build: g => B.army(g, save) }),
     new Sector({ id: 'base_sea', bounds: { x0: -360, x1: -200, z0: -40, z1: 130 }, build: g => B.sea(g, save) }),
   ];
   // при входе: всё, что рядом с точкой появления, — сразу (герой не должен оказаться без земли под ногами)

@@ -20,6 +20,9 @@ import { incubators, eggMesh, nestSnap, nestApply } from './eggs.js';
 import { guardSnap, guardApply, guardFollow } from './guards.js';
 import { net, netStart, duoOn, duoOff, PLAYERS } from './net.js';
 import { PROFILES } from './save.js';
+import { makeHeli, poseHeli, heliLook, makeChute } from './armyfly.js';
+import { makeBush } from './armygames.js';
+import { makeTank, poseTank, tankLook } from './armyplay.js';
 import { makeDragon, dropDragon, animDragon, breathe, riding } from './dragon.js';
 
 const LOST_KEEP = 40;                    // связь пропала: столько секунд второй загон и домик ещё стоят (вдруг сейчас вернётся)
@@ -154,6 +157,7 @@ function drive(who, dt, online) {
   const b = r.buf, now = performance.now(), at = now - 150, last = b[b.length - 1];
   const show = !!last && last.k === locKey();
   r.m.root.visible = show;
+  if (r.tank) r.tank.g.visible = show; if (r.heli) r.heli.g.visible = show;
   if (!show) return;
   let a = b[0], c = last;
   for (let i = 0; i < b.length - 1; i++) if (b[i].at <= at && b[i + 1].at >= at) { a = b[i]; c = b[i + 1]; break; }
@@ -162,13 +166,21 @@ function drive(who, dt, online) {
   r.m.root.position.set(a.x + (c.x - a.x) * t, a.y + (c.y - a.y) * t, a.z + (c.z - a.z) * t);
   r.face = lerpA(a.f, c.f, t); r.m.root.rotation.y = r.face;
   // второй игрок сидит сзади на МОЁМ драконе — рисуем его прямо на моём драконе (без задержки сети)
-  const back = last.dr === 2 && riding();
+  const back = last.dr === 2 && (riding() || !!hero.tank || !!hero.heli);
   if (back) { r.m.root.position.copy(hero.pos); r.face = hero.face; r.m.root.rotation.y = hero.face; }
   if (back && !r.wasBack) onEvent('passenger');
   r.wasBack = back;
   // у второго игрока свой дракон — показываем его под ним
   if ((last.dr === 1) !== !!r.dragon) { if (r.dragon) { dropDragon(r.m.root, r.dragon); r.dragon = null; } else r.dragon = makeDragon(r.m.root, other === 'mama' ? 'red' : 'green'); }
   if (r.dragon) animDragon(r.dragon, dt, { air: !!c.a, vy: c.vy || 0, speed: c.s || 0, pos: r.m.root.position, face: r.face });
+  // 🚜 второй игрок на танке (armyplay.js)
+  if (!!last.tk !== !!r.tank) { if (r.tank) { scene.remove(r.tank.g); r.tank = null; } else r.tank = makeTank(scene, last.tk.c); }
+  if (r.tank) { r.tank.g.position.copy(r.m.root.position); r.tank.g.rotation.y = r.face; r.tank.setColor(last.tk.c); poseTank(r.tank, dt, { a: last.tk.a, speed: c.s || 0, t: now / 1000 }); }
+  // 🚁 вертолёт, 🪂 парашют и 🌿 кустик второго игрока
+  if (!!last.hl !== !!r.heli) { if (r.heli) { scene.remove(r.heli.g); r.heli = null; } else r.heli = makeHeli(scene, last.hl.c); }
+  if (r.heli) { r.heli.g.position.copy(r.m.root.position); r.heli.g.rotation.y = r.face; r.heli.setColor(last.hl.c); poseHeli(r.heli, dt, 1, 0); }
+  if (!!last.ch !== !!r.chute) { if (r.chute) { r.m.root.remove(r.chute); r.chute = null; } else r.chute = makeChute(r.m.root); }
+  if (!!last.bu !== !!r.bush) { if (r.bush) { r.m.root.remove(r.bush); r.bush = null; } else r.bush = makeBush(r.m.root); }
   const stale = !online || now - last.at > 3000;
   r.label.userData.set((stale ? '📶 ' : '') + duoName(who), { color: stale ? '#ffb0b0' : '#ffffff' });
   setCarry(r, last.c); r.label.position.y = last.c ? 4.9 : 3.7;           // с яйцом над головой — имя выше
@@ -179,7 +191,7 @@ function drive(who, dt, online) {
     else { const s = last.sb, P = r.m.root.position; r.ball.scale.setScalar(s * 2); r.ball.position.set(P.x + Math.sin(r.face) * (0.8 + s), P.y + s, P.z + Math.cos(r.face) * (0.8 + s)); r.ball.rotation.x += (c.s || 0) * dt / Math.max(0.3, s); r.ball.rotation.y = r.face; }
   }
   if (!!last.sl !== !!r.sledM) { if (r.sledM) { r.m.root.remove(r.sledM); r.sledM = null; } else r.sledM = sledMesh(r.m.root, 0, -0.35, 0); }
-  animateHero(r.m, dt, { speed: stale || last.dr ? 0 : c.s, maxSpeed: WALK, air: !!c.a && !stale && !last.dr, vy: c.vy, carry: !!last.c, tool: c.tl, glide: !!c.g, stun: !!last.st, ride: last.dr || 0 });
+  animateHero(r.m, dt, { speed: stale || last.dr || last.tk || last.hl ? 0 : c.s, maxSpeed: WALK, air: !!c.a && !stale && !last.dr, vy: c.vy, carry: !!last.c, tool: c.tl, glide: !!c.g, chute: !!last.ch, stun: !!last.st, ride: last.dr || (last.tk || last.hl ? 1 : 0) });
 }
 
 // раз в кадр
@@ -193,7 +205,7 @@ export function updateDuo(dt) {
       const p = hero.pos, c = hero.carrying;
       const m = { t: 'p', k: locKey(), x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), f: +hero.face.toFixed(2),
         s: +(hero.animSpeed ?? hero.speed).toFixed(1), a: hero.grounded ? 0 : 1, vy: +hero.vel.y.toFixed(1), c: c ? { r: c.r, v: c.v || null } : null,
-        tl: hero.digTool || hero.toolOut || null, g: hero.gliding ? 1 : 0, d: layout ? 1 : 0, st: hero.stun > 0 ? 1 : 0, sb: rollR(), sl: hero.sled ? 1 : 0, dr: hero.fly ? 1 : hero.passenger ? 2 : 0 };
+        tl: hero.digTool || hero.toolOut || null, g: hero.gliding ? 1 : 0, d: layout ? 1 : 0, st: hero.stun > 0 ? 1 : 0, sb: rollR(), sl: hero.sled ? 1 : 0, dr: hero.fly ? 1 : hero.passenger ? 2 : 0, tk: tankLook(hero), hl: heliLook(hero), ch: hero.chute ? 1 : 0, bu: hero.bush ? 1 : 0 };
       const j = JSON.stringify(m);
       sendT = 0.1; idleT -= 0.1;
       if (j !== lastSent || idleT <= 0) { net.send(m); lastSent = j; idleT = 1; }
@@ -332,7 +344,7 @@ export const duoSend = m => { if (layout && net.state === 'on') net.send(m); };
 export const partnerPos = () => { const r = R[other]; return layout && r?.m?.root.visible ? r.m.root.position : null; };
 export const partnerModel = () => { const r = R[other]; return layout && r?.m?.root ? r.m.root : null; };
 // второй игрок верхом на своём драконе? (мама может сесть сзади) — его позиция и куда смотрит
-export const partnerRide = () => { const r = R[other], l = lastOf(other); return layout && r?.m?.root.visible && r.dragon && l?.dr === 1 ? { pos: r.m.root.position, face: r.face, air: !!l.a } : null; };
+export const partnerRide = () => { const r = R[other], l = lastOf(other); return layout && r?.m?.root.visible && ((r.dragon && l?.dr === 1) || l?.tk || l?.hl) ? { pos: r.m.root.position, face: r.face, air: !!l.a } : null; };
 export const partnerFire = () => { const r = R[other]; if (r?.dragon) breathe(r.dragon); };
 
 // для проверок в консоли

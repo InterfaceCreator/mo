@@ -90,25 +90,28 @@ export function updatePlayer(pl, dt, mv, camYaw, wantJump) {
   // зонтик: держишь прыжок в воздухе — падаешь медленно и летишь вперёд быстрее; в невидимости — призрачное парение
   const invis = !!(pl.invisT > 0);
   pl.gliding = !!((pl.canGlide || invis) && pl.holdJump && !pl.grounded && pl.vel.y < 0);
-  const target = (mag < 0.12 ? 0 : WALK * pl.speedMul * (0.35 + 0.65 * mag)) * (pl.gliding ? 1.5 : 1) * (pl.fly ? 1.7 : 1) * (invis ? 1.15 : 1) * (pl.inSea ? 0.72 : 1);   // в море — медленнее; на драконе и призраком — быстрее     // слабое отклонение — шаг, сильное — бег
+  const target = Math.min(pl.heli ? 26 : pl.chute ? 9 : 1e9, (mag < 0.12 ? 0 : WALK * pl.speedMul * (0.35 + 0.65 * mag)) * (pl.gliding ? 1.5 : 1) * (pl.fly ? 1.7 : pl.heli ? (pl.grounded ? 0 : 1.9) : 1) * (invis ? 1.15 : 1) * (pl.inSea ? 0.72 : 1));   // в море — медленнее; на драконе и призраком — быстрее     // слабое отклонение — шаг, сильное — бег
   const len = Math.hypot(wx, wz); if (len > 0.01) { wx /= len; wz /= len; }
 
   // разгон и торможение быстрые — управление «как в Roblox», без скольжения
   if (pl.grounded) pl.coast = false;
-  const accel = pl.grounded ? (pl.ice ? 1.6 : 14) : pl.coast ? 0 : pl.gliding ? 4 : pl.fly ? 5 : 6;                 // ice — каток в Зимней долине: скользко
+  const accel = pl.grounded ? (pl.ice ? 1.6 : 14) : pl.coast ? 0 : pl.gliding ? 4 : pl.fly ? 5 : pl.heli ? 3 : 6;                 // ice — каток в Зимней долине: скользко
   pl.vel.x = damp(pl.vel.x, wx * target, accel, dt);
   pl.vel.z = damp(pl.vel.z, wz * target, accel, dt);
   if (target > 0) pl.face = dampAngle(pl.face, Math.atan2(wx, wz), 16, dt);
 
   // прыжок: призраком — выше и мягче, лунная гравитация
   pl.airT = pl.grounded ? 0 : pl.airT + dt;
-  if (wantJump && pl.fly) { pl.vel.y = Math.max(pl.vel.y, 0) + 8; pl.vel.y = Math.min(pl.vel.y, 14); pl.grounded = false; pl.airT = COYOTE; pl.jumped = true; }   // дракон: взмах крыльями — в любой момент
+  if (pl.heli) {                                   // вертолёт (armyfly.js): держишь прыжок — вверх, отпустил — висит на месте, heliDown — мягко садится
+    pl.jumped = false; pl.vel.y = damp(pl.vel.y, pl.holdJump ? 8 : pl.heliDown ? -5 : 0, 4, dt); if (pl.vel.y > 0.4) pl.grounded = false;
+  } else if (pl.chute) { pl.jumped = false; pl.gliding = false; pl.vel.y = damp(pl.vel.y, -3, 3, dt); }      // парашют: медленно и мягко
+  else if (wantJump && pl.fly) { pl.vel.y = Math.max(pl.vel.y, 0) + 8; pl.vel.y = Math.min(pl.vel.y, 14); pl.grounded = false; pl.airT = COYOTE; pl.jumped = true; }   // дракон: взмах крыльями — в любой момент
   else if (wantJump && pl.airT < COYOTE) { pl.vel.y = JUMP_V * (pl.jumpMul || 1) * (invis ? 1.25 : 1); pl.grounded = false; pl.airT = COYOTE; pl.jumped = true; }
   else pl.jumped = false;
-  pl.vel.y = Math.max(pl.vel.y - (pl.fly ? 9 : (invis ? GRAVITY * 0.55 : GRAVITY)) * dt, pl.gliding ? -2.5 : pl.fly ? -5 : -40);   // на драконе и призраком — плавно снижается
+  if (!pl.heli && !pl.chute) pl.vel.y = Math.max(pl.vel.y - (pl.fly ? 9 : (invis ? GRAVITY * 0.55 : GRAVITY)) * dt, pl.gliding ? -2.5 : pl.fly ? -5 : -40);   // на драконе и призраком — плавно снижается
   // море (cove.js): pl.sea — уровень воды здесь. На поверхности держится головой над водой; ныряет (pl.dive) —
   // медленно опускается, прыжок — гребок вверх. Прыжок на поверхности — выпрыгнуть (на причал, на берег)
-  pl.inSea = pl.sea !== undefined && pl.pos.y < pl.sea - 0.8 && !pl.fly;
+  pl.inSea = pl.sea !== undefined && pl.pos.y < pl.sea - 0.8 && !pl.fly && !pl.heli;
   pl.seaJump = pl.jumped ? 0.4 : Math.max(0, (pl.seaJump || 0) - dt);   // выпрыгнул — полсекунды вода не тянет обратно
   if (pl.inSea) {
     if (pl.dive) { if (pl.jumped) pl.vel.y = 5.5; pl.vel.y = Math.max(-2.4, Math.min(5.5, pl.vel.y + (GRAVITY - 2.6) * dt)); }
@@ -138,7 +141,11 @@ export function updatePlayer(pl, dt, mv, camYaw, wantJump) {
       p.y = c.y0 - HERO_H; pl.vel.y = 0;
     }
   }
-  if (pl.fly && p.y > 45) { p.y = 45; pl.vel.y = Math.min(pl.vel.y, 0); }      // выше облаков дракон не летает
+  if (pl.heli) {
+    if (pl.sea !== undefined && p.y < pl.sea + 0.3) { p.y = pl.sea + 0.3; pl.vel.y = Math.max(0, pl.vel.y); pl.grounded = false; }   // над водой висит, не ныряет
+    p.x = Math.max(-350, Math.min(425, p.x)); p.z = Math.max(-172, Math.min(243, p.z));
+  }
+  if ((pl.fly || pl.heli) && p.y > 45) { p.y = 45; pl.vel.y = Math.min(pl.vel.y, 0); }      // выше облаков дракон не летает
   if (p.y < -30) { p.copy(pl.safe || p.set(0, 0, 0)); pl.vel.set(0, 0, 0); }    // на всякий случай: упал за край — на точку появления
 
   pl.model.root.rotation.y = pl.face;

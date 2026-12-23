@@ -248,7 +248,7 @@ export function updatePark(dt, hero, save) {
   if (st.wasRide === 'kami' && !riding) st.fly = { x: p.x, z: p.z, t: 0 };
   st.wasRide = riding || false;
   // встал на коврик старта — поехали
-  if (!c && hero.grounded && !hero.fly && !hero.passenger) {
+  if (!c && hero.grounded && !hero.fly && !hero.heli && !hero.tank && !hero.passenger) {
     const S = SLIDES.find(S => Math.abs(p.x - S.pad.x) < 0.9 && Math.abs(p.z - S.pad.z) < 0.9 && Math.abs(p.y - TOP) < 0.5);
     if (S && st.armed) {
       st.armed = false;

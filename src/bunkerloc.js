@@ -12,6 +12,7 @@ import { makeLabel, puff, chips, confetti } from './fx.js';
 import { addChest } from './craft.js';
 import { addPad } from './fun.js';
 import { bunkerData, hash, dig, digHold, BUNKER_OUT } from './bunker.js';
+import { TUNNEL_SPAWN } from './armycore.js';
 
 const S = 1.5, GW = 28, GH = 22, WH = 3, X0 = -GW * S / 2, Z0 = -GH * S / 2;
 const cx = i => X0 + (i + 0.5) * S, cz = j => Z0 + (j + 0.5) * S;
@@ -290,6 +291,10 @@ function furnish(ri) {
     for (let k = 0; k < 70; k++) box(g, 0.28, 0.28, 0.28, [0xff5a5a, 0xffd93b, 0x5fd35f, 0x3fa7ff, 0x9b6bff][k % 5], px - 1.2 + hash(k, 1, 2) * 2.4, 0.15 + hash(k, 2, 3) * 0.3, pz - 1.2 + hash(k, 3, 4) * 2.4, { shadow: false });
   } else if (R.id === 'garage') {
     floor(0x55585e);
+    // тайный тоннель в Лагерь юных солдат (army.js): зелёная дверь в восточной стене
+    box(g, 0.12, 2.6, 1.9, 0x4a6330, q.x1 - 0.06, 1.3, q.z1 - 1.2, { shadow: false }); box(g, 0.14, 0.5, 0.5, 0xffd23f, q.x1 - 0.07, 1.7, q.z1 - 1.2, { shadow: false }).rotation.x = 0.785;
+    door({ x: q.x1 - 0.7, z: q.z1 - 1.2, w: 1.7, side: true, to: 'base', label: '🪖 Лагерь юных солдат', spawn: TUNNEL_SPAWN });
+    { const tl = makeLabel(4.6, 1.1); tl.position.set(q.x1 - 0.8, 3.7, q.z1 - 1.2); scene.add(tl); tl.userData.set('🪖 Тоннель в лагерь', { color: '#d8ffb0' }); }
     for (let a = 0; a < 3; a++) box(g, 0.2, 0.03, 1.2, 0xffd23f, q.x0 + 2 + a * 2.2, 0.06, mz, { shadow: false });
     const car = group(g, mx - 0.5, 0, mz); car.rotation.y = Math.PI / 2;                     // вездеход
     box(car, 2.2, 1.0, 3.6, 0x4a7a3a, 0, 1.0, 0); box(car, 2.0, 0.9, 1.8, 0x5a8a4a, 0, 1.95, -0.3); box(car, 1.9, 0.7, 0.05, 0x9fdcff, 0, 1.95, 0.62, { shadow: false });

@@ -10,6 +10,8 @@ const GOLD = 0xffc21a, BLACK = 0x1d1d23, WHITE = 0xffffff;
 export const SLOTS = [['suit', '🦸 Герои'], ['hat', '🎩 Шапки'], ['shirt', '👕 Одежда'], ['legs', '👖 Штаны'], ['shoes', '👟 Обувь'], ['cape', '🧣 Плащи'], ['glasses', '🕶️ Очки'], ['back', '🪽 На спину'], ['bag', '🎒 Рюкзаки'], ['neck', '🏅 Медали']];
 const cupGot = save => !!save.cup;
 const dragonWon = save => (save.track?.round || 1) > 1;
+const armyRank = n => save => (save.army?.rank || 0) >= n;                       // 🪖 звание в Лагере юных солдат (army.js)
+const CAMO = { color: 0x6a7a3a, camo: [0x4a5a28, 0x8f8a52] };
 const schoolDays = n => save => (save.school?.days?.length || 0) >= n;
 // price — монеты; unlock — особая вещь: даётся бесплатно за подвиг
 export const CLOTHES = [
@@ -152,6 +154,26 @@ export const CLOTHES = [
   // 🗝️ из тайных комнат замка (castlesecrets.js): не продаются — только в сундуках
   { id: 's_pajama', slot: 'suit', icon: '🌙', name: 'Пижамка со звёздами', price: 0, unlock: s => !!s.castle?.sec?.got?.pillow, lock: 'найди тайную комнату в замке 🗝️', body: 0x3a5ad8, arms: 0x5a7ae8, legs: 0x3a5ad8, boots: 0xffffff, belt: 0xffe14d },
   { id: 'cape_gallery', slot: 'cape', icon: '🟡', name: 'Золотой плащ художника', price: 0, unlock: s => !!s.castle?.sec?.got?.gallery, lock: 'найди тайную комнату в замке 🗝️', color: 0xffc21a, star: 0xc8262b },
+  // 🪖 форма Лагеря юных солдат (army: true): бесплатно, по званиям; выдаёт командир, лежит на складе формы
+  { id: 'a_private', slot: 'suit', army: true, icon: '🪖', name: 'Камуфляж рядового', price: 0, unlock: armyRank(1), lock: 'запишись в Лагерь юных солдат', body: 0x6a7a3a, arms: 0x6a7a3a, legs: 0x5f6f35, boots: 0x1d1d23, belt: 0x3a3020, look: 'army' },
+  { id: 'a_sergeant', slot: 'suit', army: true, icon: '🎖️', name: 'Форма сержанта с рацией', price: 0, unlock: armyRank(2), lock: 'стань сержантом', body: 0x6a7a3a, arms: 0x6a7a3a, legs: 0x5f6f35, boots: 0x1d1d23, gloves: 0x3a3f35, belt: 0x3a3020, look: 'sergeant' },
+  { id: 'a_tanker', slot: 'suit', army: true, icon: '🚜', name: 'Комбинезон танкиста', price: 0, unlock: armyRank(3), lock: 'стань лейтенантом', body: 0x3a4658, arms: 0x3a4658, legs: 0x343f50, boots: 0x1d1d23, gloves: 0x2b2b33, belt: 0x6a4a2a, look: 'tanker' },
+  { id: 'a_medic', slot: 'suit', army: true, who: 'mama', icon: '🩺', name: 'Форма военврача', price: 0, unlock: armyRank(2), lock: 'стань сержантом', body: 0xf6fafc, arms: 0xf6fafc, legs: 0x6a7a3a, boots: 0x5a3a20, belt: 0x6a7a3a, look: 'medic' },
+  { id: 'a_pilot', slot: 'suit', army: true, who: 'mama', icon: '✈️', name: 'Костюм лётчицы', price: 0, unlock: armyRank(3), lock: 'стань лейтенантом', body: 0x9a6236, arms: 0x9a6236, legs: 0xcdb48a, boots: 0x4a2a14, gloves: 0x5a3a20, belt: 0x4a2a14, look: 'pilot' },
+  { id: 'a_captain', slot: 'suit', army: true, icon: '🚁', name: 'Китель капитана', price: 0, unlock: armyRank(4), lock: 'стань капитаном', body: 0x5f7a3a, arms: 0x5f7a3a, legs: 0x4a6330, boots: 0x1d1d23, belt: 0x6a4a2a, look: 'officer', stars: 4, trim: 0xffd23f },
+  { id: 'a_ghillie', slot: 'suit', army: true, icon: '🌿', name: 'Костюм-кустик', price: 0, unlock: armyRank(4), lock: 'стань капитаном', body: 0x3f8a3a, arms: 0x4a9a42, legs: 0x357a32, boots: 0x5a3a20, look: 'bush' },
+  { id: 'a_major', slot: 'suit', army: true, icon: '🏵️', name: 'Мундир майора', price: 0, unlock: armyRank(5), lock: 'стань майором', body: 0x2f5a4a, arms: 0x2f5a4a, legs: 0x25463a, boots: 0x1d1d23, gloves: 0xffffff, belt: 0xffd23f, look: 'officer', stars: 1, trim: 0xe2442a, cord: true },
+  { id: 'a_general', slot: 'suit', army: true, icon: '👑', name: 'Парадный мундир генерала', price: 0, unlock: armyRank(6), lock: 'стань генералом', body: 0xfaf7ee, arms: 0xfaf7ee, legs: 0x2a3a6a, boots: 0x1d1d23, gloves: 0xffffff, belt: 0xffd23f, look: 'officer', stars: 3, trim: 0xffd23f, cord: true, sash: 0xd8261a },
+  { id: 'a_helmet', slot: 'hat', army: true, icon: '🪖', name: 'Каска', price: 0, unlock: armyRank(1), lock: 'запишись в Лагерь юных солдат' },
+  { id: 'a_beret', slot: 'hat', army: true, icon: '💙', name: 'Голубой берет', price: 0, unlock: s => !!s.army?.beret, lock: 'пройди полосу препятствий в лагере' },
+  { id: 'a_tankhat', slot: 'hat', army: true, icon: '🎧', name: 'Шлемофон танкиста', price: 0, unlock: armyRank(3), lock: 'стань лейтенантом' },
+  { id: 'a_medcap', slot: 'hat', army: true, who: 'mama', icon: '❤️', name: 'Шапочка военврача', price: 0, unlock: armyRank(2), lock: 'стань сержантом' },
+  { id: 'a_pilothat', slot: 'hat', army: true, icon: '🥽', name: 'Лётный шлем с очками', price: 0, unlock: armyRank(3), lock: 'стань лейтенантом' },
+  { id: 'a_cap', slot: 'hat', army: true, icon: '⭐', name: 'Фуражка командира', price: 0, unlock: armyRank(4), lock: 'стань капитаном' },
+  { id: 'a_gencap', slot: 'hat', army: true, icon: '👑', name: 'Фуражка генерала', price: 0, unlock: armyRank(6), lock: 'стань генералом' },
+  { id: 'a_bag', slot: 'bag', army: true, icon: '🎒', name: 'Солдатский рюкзак', price: 0, unlock: armyRank(1), lock: 'запишись в Лагерь юных солдат', color: 0x6a7a3a, flap: 0x4a5a28 },
+  { id: 'a_wings', slot: 'neck', army: true, icon: '🪂', name: 'Значок парашютиста', price: 0, unlock: s => !!s.army?.jumps, lock: 'прыгни с парашютом в лагере' },
+  { id: 'a_medal', slot: 'neck', army: true, icon: '🎨', name: 'Медаль военного художника', price: 0, unlock: s => !!s.army?.medal, lock: 'прояви все три картины за день в лагере' },
   { id: 'wings', slot: 'back', icon: '🪽', name: 'Крылья ангела', price: 3000 },
   { id: 'dwings', slot: 'back', icon: '🐉', name: 'Крылья дракона', price: 0, unlock: dragonWon, lock: 'победи дракона на Дорожке' },
 ];
@@ -207,7 +229,9 @@ export function dressHero(m, wear) {
       o.cape = cp;
     }
     if (c.slot === 'bag') backpack(Bd, m, c);
-    if (c.slot === 'neck') {                                                          // медаль на ленточке
+    if (c.slot === 'neck' && c.id === 'a_wings') {                                    // значок парашютиста: купол и крылышки
+      const y = TY + TH / 2 - 0.36, z = 0.375; for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) box(Bd, 0.12, 0.05, 0.03, 0xffffff, 0.24 + sx * (0.12 + i * 0.04), y - i * 0.05, z, { shadow: false }); box(Bd, 0.2, 0.09, 0.05, 0x3fa7ff, 0.24, y + 0.1, z, { shadow: false }); box(Bd, 0.12, 0.07, 0.05, 0xff5a4a, 0.24, y + 0.16, z, { shadow: false }); box(Bd, 0.06, 0.12, 0.05, GOLD, 0.24, y - 0.02, z, { shadow: false });
+    } else if (c.slot === 'neck') {                                                          // медаль на ленточке
       const top = TY + TH / 2, z = 0.36;
       for (const sx of [-1, 1]) { const r = box(Bd, 0.1, 0.5, 0.03, 0x3fa7ff, sx * 0.13, top - 0.2, z, { shadow: false }); r.rotation.z = sx * 0.35; }
       box(Bd, 0.32, 0.32, 0.05, GOLD, 0, top - 0.55, z + 0.01, { shadow: false });
@@ -397,7 +421,7 @@ function suit(P, m, c, ownCape, o) {
   const glow = c => mat(c, { emissive: c });
   box(Bd, TW + 0.05, TH + 0.04, 0.66, c.body, 0, TY, 0); box(Bd, 0.64, 0.14, 0.66, c.body, 0, TY + TH / 2 + 0.03, 0);   // толще поло с воротником — воротник не торчит
   for (const a of [P.armL, P.armR]) { box(a, AW + 0.05, 0.8, 0.54, c.arms, 0, -0.36, 0); if (c.gloves) box(a, 0.48, 0.28, 0.5, c.gloves, 0, -0.86, 0); }
-  for (const l of [P.legL, P.legR]) { box(l, 0.52, 0.86, 0.54, c.legs, 0, -0.42, 0); box(l, 0.54, 0.3, 0.62, c.boots, 0, -0.86, 0.04); }
+  for (const l of [P.legL, P.legR]) { box(l, 0.52, 0.86, 0.56, c.legs, 0, -0.42, 0); box(l, 0.54, 0.3, 0.62, c.boots, 0, -0.86, 0.04); }   // 0.56 — чтобы сердечки маминых шорт не выглядывали
   if (c.belt) box(Bd, TW + 0.08, 0.12, 0.69, c.belt, 0, TY - TH / 2 + 0.08, 0);
   if (c.mask) {
     if (c.top) box(H, 0.74, 0.44, 0.7, c.mask, 0, 0.14, 0);                          // маска до носа — рот и подбородок видно
@@ -405,6 +429,47 @@ function suit(P, m, c, ownCape, o) {
   }
   const eyesW = (w, h, r, col = WHITE) => { for (const sx of [-1, 1]) { flat(H, w + 0.05, h + 0.05, sx * 0.15, 0.06, F, BLACK, sx * r); flat(H, w, h, sx * 0.15, 0.06, F + 0.005, col, sx * r); } };
   switch (c.look) {
+    // 🪖 Лагерь юных солдат
+    case 'army': case 'sergeant': {
+      pattern(Bd, CAMO, TW * 0.95, TH * 0.95, 0, TY, 0.335); for (const a of [P.armL, P.armR]) pattern(a, CAMO, 0.44, 0.7, 0, -0.36, 0.275); for (const l of [P.legL, P.legR]) pattern(l, CAMO, 0.46, 0.7, 0, -0.38, 0.285);
+      for (const [x, y, w, h] of [[-0.2, 0.2, 0.26, 0.2], [0.22, -0.1, 0.24, 0.26], [-0.15, -0.32, 0.3, 0.16]]) flat(Bd, w, h, x, TY + y, -0.336, 0x4a5a28);   // пятна на спине
+      const st5 = flat(Bd, 0.14, 0.14, -0.3, TY + 0.34, 0.345, 0xffd23f, 0.78); void st5;
+      if (c.look === 'army') { for (const sx of [-1, 1]) flat(Bd, 0.24, 0.2, sx * 0.24, TY + 0.1, 0.342, 0x55652f); break; }
+      box(Bd, TW + 0.1, TH * 0.62, 0.74, 0x3f4a2c, 0, TY - 0.02, 0); for (const sx of [-1, 1]) box(Bd, 0.2, 0.5, 0.72, 0x3f4a2c, sx * 0.34, TY + 0.36, 0);   // разгрузка с карманами
+      for (const x of [-0.33, 0, 0.33]) { box(Bd, 0.26, 0.3, 0.14, 0x55603a, x, TY - 0.14, 0.4); box(Bd, 0.27, 0.08, 0.15, 0x2f3822, x, TY - 0.02, 0.4, { shadow: false }); }
+      box(Bd, 0.18, 0.32, 0.14, 0x2b2b33, 0.36, TY + 0.3, 0.4); box(Bd, 0.03, 0.4, 0.03, 0x2b2b33, 0.42, TY + 0.62, 0.4); box(Bd, 0.05, 0.05, 0.02, 0x7fff7f, 0.36, TY + 0.36, 0.48, { shadow: false });   // рация с огоньком
+      for (const a of [P.armL, P.armR]) for (let i = 0; i < 3; i++) flat(a, 0.3, 0.04, 0, -0.16 - i * 0.07, 0.282, 0xffd23f);   // лычки
+      break; }
+    case 'officer': {                                                               // китель: лацканы, погоны со звёздочками, у майора и генерала — аксельбант, у генерала — лента
+      const y1 = TY + TH / 2; for (const sx of [-1, 1]) { const q = flat(Bd, 0.12, 0.42, sx * 0.13, y1 - 0.22, 0.338, c.trim, sx * 0.4); void q; box(Bd, 0.34, 0.08, 0.5, c.trim, sx * 0.4, y1 + 0.06, 0, { shadow: false }); box(Bd, 0.22, 0.03, 0.4, GOLD, sx * 0.4, y1 + 0.11, 0, { shadow: false }); for (let i = 0; i < c.stars; i++) box(Bd, 0.08, 0.03, 0.08, WHITE, sx * 0.4 + (c.stars > 1 ? (i % 2 - 0.5) * 0.11 : 0), y1 + 0.14, -0.12 + i * 0.09, { shadow: false }); }
+      for (let i = 0; i < 3; i++) box(Bd, 0.09, 0.09, 0.04, GOLD, 0, TY + 0.06 - i * 0.2, 0.34, { shadow: false }); for (const sx of [-1, 1]) flat(Bd, 0.26, 0.05, sx * 0.29, TY - 0.2, 0.338, c.trim);
+      if (c.sash) { const q = box(Bd, 0.2, TH * 1.18, 0.03, c.sash, 0, TY, 0.345, { shadow: false }); q.rotation.z = 0.72; const q2 = box(Bd, 0.2, TH * 1.18, 0.03, c.sash, 0, TY, -0.345, { shadow: false }); q2.rotation.z = -0.72; }
+      if (c.cord) for (let i = 0; i < 5; i++) box(Bd, 0.06, 0.12, 0.05, GOLD, 0.42 - i * 0.07, TY + 0.36 - Math.sin(i / 4 * Math.PI) * 0.16, 0.36, { shadow: false });
+      [0xff5a4a, 0x3fa7ff, 0x4fd35f].forEach((q, i) => { flat(Bd, 0.1, 0.08, -0.4 + i * 0.11, TY + 0.2, 0.34, q); flat(Bd, 0.07, 0.07, -0.4 + i * 0.11, TY + 0.11, 0.342, GOLD, 0.78); });   // планки и медальки
+      for (const a of [P.armL, P.armR]) box(a, AW + 0.08, 0.07, 0.57, c.trim, 0, -0.62, 0, { shadow: false }); for (const l of [P.legL, P.legR]) for (const sx of [-1, 1]) box(l, 0.02, 0.7, 0.1, c.trim, sx * 0.265, -0.36, 0, { shadow: false });
+      break; }
+    case 'bush': {                                                                  // костюм-кустик: листья со всех сторон, ягодки, веточки на голове
+      const G1 = [0x5cc050, 0x4fb046, 0x378a34, 0x6fd060]; for (let i = 0; i < 14; i++) { const x = -0.42 + (i % 4) * 0.28, y = TY - 0.42 + Math.floor(i / 4) * 0.27, s = i % 2 ? 1 : -1, q = box(Bd, 0.26, 0.2, 0.1, G1[i % 4], x, y, s * 0.36); q.rotation.z = (i % 3 - 1) * 0.5; const q2 = box(Bd, 0.24, 0.2, 0.1, G1[(i + 2) % 4], -x, y, -s * 0.36); q2.rotation.z = (i % 3 - 1) * -0.5; }
+      for (const a of [P.armL, P.armR]) for (let i = 0; i < 4; i++) { const q = box(a, AW + 0.14, 0.14, 0.62, G1[i], 0, -0.1 - i * 0.18, 0); q.rotation.y = (i % 2 - 0.5) * 0.3; } for (const l of [P.legL, P.legR]) for (let i = 0; i < 3; i++) { const q = box(l, 0.6, 0.14, 0.64, G1[(i + 1) % 4], 0, -0.16 - i * 0.22, 0); q.rotation.y = (i % 2 - 0.5) * 0.25; }
+      for (const [x, y] of [[-0.25, 0.2], [0.3, -0.1], [0, -0.35]]) box(Bd, 0.12, 0.12, 0.08, 0xff5a7a, x, TY + y, 0.43, { shadow: false });
+      box(H, 0.86, 0.2, 0.82, G1[0], 0, 0.42, -0.02); box(H, 0.6, 0.2, 0.6, G1[1], 0, 0.6, 0); for (const [x, z, r] of [[-0.3, 0.1, 0.5], [0.28, -0.1, -0.5], [0, -0.25, 0]]) { const q = box(H, 0.08, 0.4, 0.08, 0x8a5a2b, x, 0.8, z); q.rotation.z = r; box(H, 0.22, 0.14, 0.22, G1[3], x - r * 0.4, 1.0, z); }
+      break; }
+    case 'tanker':                                                                  // комбинезон: молния, ремни, погоны со звёздочкой
+      box(Bd, 0.05, TH * 0.95, 0.03, 0xc8cdd8, 0, TY, 0.335, { shadow: false }); for (const sx of [-1, 1]) { flat(Bd, 0.28, 0.24, sx * 0.28, TY + 0.12, 0.336, 0x2f394a); box(Bd, 0.1, TH + 0.06, 0.7, 0x6a4a2a, sx * 0.4, TY, 0); box(Bd, 0.26, 0.07, 0.4, 0xffd23f, sx * 0.36, TY + TH / 2 + 0.06, 0, { shadow: false }); }
+      flat(Bd, 0.12, 0.12, -0.28, TY + 0.36, 0.34, 0xffd23f, 0.78); for (const l of [P.legL, P.legR]) box(l, 0.56, 0.16, 0.58, 0x2b3442, 0, -0.5, 0);
+      break;
+    case 'medic':                                                                   // белый халатик, красное сердечко, фонендоскоп, сумка
+      box(Bd, TW + 0.08, 0.36, 0.7, 0xf6fafc, 0, TY - TH / 2 - 0.12, 0); for (const y of [0.1, -0.12, -0.34]) flat(Bd, 0.06, 0.06, 0.02, TY + y, 0.338, 0xb9c6d2);
+      for (const [x, y, s] of [[-0.31, 0.26, 0.11], [-0.21, 0.26, 0.11], [-0.26, 0.2, 0.13]]) flat(Bd, s, s, x, TY + y, 0.34, 0xff3a5a, 0.78);
+      for (const sx of [-1, 1]) { const q = box(Bd, 0.05, 0.5, 0.03, 0x2b2b33, sx * 0.12, TY + 0.3, 0.345, { shadow: false }); q.rotation.z = sx * 0.3; } box(Bd, 0.13, 0.13, 0.05, 0xc8cdd8, 0, TY + 0.03, 0.35, { shadow: false });
+      box(Bd, 0.24, 0.42, 0.46, 0x6a7a3a, TW / 2 + 0.16, TY - 0.5, 0); box(Bd, 0.03, 0.16, 0.16, 0xff3a5a, TW / 2 + 0.29, TY - 0.5, 0, { shadow: false });
+      break;
+    case 'pilot':                                                                   // кожаная куртка с мехом, белый шарф, крылышки
+      box(Bd, TW + 0.12, 0.2, 0.76, 0xf2e6c8, 0, TY + TH / 2 - 0.04, 0); box(Bd, TW + 0.1, 0.14, 0.72, 0xf2e6c8, 0, TY - TH / 2 + 0.2, 0); box(Bd, 0.05, TH * 0.7, 0.03, 0xffd23f, 0, TY, 0.336, { shadow: false });
+      box(Bd, 0.24, 0.62, 0.08, 0xffffff, 0.2, TY + 0.12, 0.37); box(Bd, 0.76, 0.16, 0.8, 0xffffff, 0, TY + TH / 2 + 0.05, 0);
+      for (const sx of [-1, 1]) flat(Bd, 0.16, 0.06, -0.28 + sx * 0.1, TY + 0.2, 0.34, 0xffd23f, sx * 0.25); flat(Bd, 0.08, 0.08, -0.28, TY + 0.19, 0.345, 0xffffff, 0.78);
+      for (const a of [P.armL, P.armR]) box(a, AW + 0.1, 0.12, 0.6, 0xf2e6c8, 0, -0.7, 0);
+      break;
     case 'archer':                                                                  // ремень через плечо
       { const s = box(Bd, 0.12, TH + 0.2, 0.03, 0x8a5a2b, 0, TY, 0.336, { shadow: false }); s.rotation.z = 0.6; }
       break;
@@ -509,6 +574,14 @@ function suit(P, m, c, ownCape, o) {
 }
 
 function hat(H, id) {
+  // 🪖 Лагерь юных солдат
+  if (id === 'a_helmet') { box(H, 0.88, 0.34, 0.84, 0x55652f, 0, 0.44, -0.02); box(H, 0.7, 0.14, 0.66, 0x55652f, 0, 0.66, -0.02); box(H, 1.0, 0.09, 0.98, 0x4a5a28, 0, 0.3, 0); for (const [x, y, z] of [[-0.2, 0.52, 0.41], [0.24, 0.42, 0.41], [0, 0.74, 0]]) box(H, 0.24, y > 0.7 ? 0.02 : 0.14, y > 0.7 ? 0.3 : 0.02, 0x8f8a52, x, y, z, { shadow: false }); for (const sx of [-1, 1]) box(H, 0.05, 0.5, 0.08, 0x3a3020, sx * 0.38, 0, 0.12, { shadow: false }); return; }
+  if (id === 'a_beret') { box(H, 0.8, 0.14, 0.76, 0x1f4a9a, 0, 0.4, -0.02); const b = box(H, 0.92, 0.2, 0.86, 0x2f7fe8, 0.08, 0.55, -0.04); b.rotation.z = -0.16; const s = box(H, 0.15, 0.15, 0.03, GOLD, -0.2, 0.5, 0.4, { shadow: false }); s.rotation.z = 0.78; return; }
+  if (id === 'a_tankhat') { box(H, 0.86, 0.3, 0.82, 0x2b2b33, 0, 0.44, -0.02); for (const x of [-0.26, 0, 0.26]) box(H, 0.14, 0.12, 0.86, 0x3f3f4a, x, 0.62, -0.02); for (const sx of [-1, 1]) { box(H, 0.14, 0.42, 0.42, 0x2b2b33, sx * 0.41, 0.08, 0); box(H, 0.08, 0.24, 0.24, 0x55555f, sx * 0.5, 0.05, 0); } box(H, 0.6, 0.18, 0.08, 0x8a929c, 0, 0.42, 0.42); for (const sx of [-1, 1]) box(H, 0.22, 0.12, 0.03, 0x9fe8ff, sx * 0.14, 0.42, 0.47, { shadow: false }); return; }
+  if (id === 'a_medcap') { box(H, 0.8, 0.26, 0.6, WHITE, 0, 0.5, 0.02); box(H, 0.84, 0.1, 0.64, 0xe8f0f6, 0, 0.4, 0.02); for (const [x, y, s] of [[-0.06, 0.55, 0.1], [0.06, 0.55, 0.1], [0, 0.49, 0.12]]) { const h = box(H, s, s, 0.03, 0xff3a5a, x, y, 0.34, { shadow: false }); h.rotation.z = 0.78; } return; }
+  if (id === 'a_pilothat') { box(H, 0.86, 0.32, 0.82, 0x7a4a26, 0, 0.44, -0.02); box(H, 0.7, 0.12, 0.66, 0x7a4a26, 0, 0.64, -0.02); for (const sx of [-1, 1]) { box(H, 0.12, 0.5, 0.46, 0x7a4a26, sx * 0.42, 0.06, -0.04); box(H, 0.3, 0.2, 0.06, 0xd8a83a, sx * 0.17, 0.42, 0.42); box(H, 0.22, 0.13, 0.03, 0x9fe8ff, sx * 0.17, 0.42, 0.46, { shadow: false }); } return; }
+  if (id === 'a_gencap') { box(H, 0.8, 0.2, 0.76, 0xd8261a, 0, 0.42, -0.02); box(H, 1.06, 0.18, 1.02, 0xfaf7ee, 0, 0.62, 0); box(H, 0.84, 0.08, 0.8, GOLD, 0, 0.5, -0.02); box(H, 0.66, 0.05, 0.3, 0x1d1d23, 0, 0.36, 0.48); box(H, 0.5, 0.04, 0.05, GOLD, 0, 0.4, 0.62, { shadow: false }); for (const sx of [-1, 1]) { const q = box(H, 0.2, 0.06, 0.03, GOLD, sx * 0.16, 0.52, 0.41, { shadow: false }); q.rotation.z = sx * 0.5; } const s = box(H, 0.18, 0.18, 0.04, GOLD, 0, 0.6, 0.53, { shadow: false }); s.rotation.z = 0.78; return; }
+  if (id === 'a_cap') { box(H, 0.8, 0.2, 0.76, 0x4a6330, 0, 0.42, -0.02); box(H, 1.0, 0.16, 0.98, 0x5f7a3a, 0, 0.6, 0); box(H, 0.82, 0.07, 0.78, 0xc8262b, 0, 0.49, -0.02); box(H, 0.66, 0.05, 0.3, 0x1d1d23, 0, 0.36, 0.48); const s = box(H, 0.16, 0.16, 0.03, GOLD, 0, 0.54, 0.45, { shadow: false }); s.rotation.z = 0.78; return; }
   if (id === 'k_hood') {                                                              // зелёный капюшон лучника с пером
     box(H, 0.84, 0.5, 0.8, 0x2e8b3a, 0, 0.32, -0.04); box(H, 0.86, 0.6, 0.12, 0x2e8b3a, 0, 0.05, -0.4); box(H, 0.5, 0.3, 0.5, 0x3fae4a, 0, 0.66, -0.12);
     const f = box(H, 0.08, 0.5, 0.06, 0xd8261a, 0.32, 0.72, -0.1); f.rotation.z = -0.5; return;
@@ -605,6 +678,7 @@ export function openWardrobe({ save, profile, hero, shop, sfx, persist, onChange
       if (own) { b.textContent = on ? 'Снять' : 'Надеть'; b.className = on ? 'take' : ''; }
       else if (c.rare) { b.innerHTML = `✨<small>найди 🎁 ${RARE_WHERE[c.rare]}</small>`; b.className = 'no'; }
       else if (locked) { b.innerHTML = `🔒<small>${c.lock}</small>`; b.className = 'no'; }
+      else if (c.army && !own && !free) { b.innerHTML = '<small>форма из Лагеря юных солдат 🪖</small>'; b.className = 'no'; }
       else if (c.castle && !only) { b.innerHTML = '<small>продаётся на ярмарке у замка 🏰</small>'; b.className = 'no'; }
       else if (!shop) { b.innerHTML = '<small>купи в магазине одежды 👕</small>'; b.className = 'no'; }
       else if (free) b.textContent = 'Взять бесплатно';
